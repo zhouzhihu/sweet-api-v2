@@ -9,6 +9,7 @@
         <version>1.2.1</version>
     </parent>
 
+    <groupId>com.egrand.sweetapi.plugin</groupId>
     <artifactId>sweet-api-plugins</artifactId>
     <packaging>pom</packaging>
     <name>Sweet API Plugins</name>

@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <artifactId>sweet-api-plugins</artifactId>
-        <groupId>com.egrand.sweetapi</groupId>
+        <groupId>com.egrand.sweetapi.plugin</groupId>
         <version>1.2.1</version>
     </parent>
 
