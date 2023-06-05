@@ -6,7 +6,7 @@
     <parent>
         <artifactId>sweet-api-parent</artifactId>
         <groupId>com.egrand.sweetapi</groupId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>1.2.1</version>
     </parent>
 
     <artifactId>sweet-api-plugins</artifactId>
@@ -15,6 +15,7 @@
     <description>Sweet API Plugins</description>
     <modules>
         <module>sweet-api-plugin</module>
+        <module>sweet-api-plugin-restful</module>
     </modules>
 
     <dependencies>

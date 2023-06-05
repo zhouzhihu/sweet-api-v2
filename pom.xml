@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.egrand.sweetapi</groupId>
     <artifactId>sweet-api-parent</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.2.1</version>
     <packaging>pom</packaging>
     <name>sweet-api-parent</name>
     <description>auto generate http api</description>
@@ -39,6 +39,7 @@
         <graalvm.version>21.3.5</graalvm.version>
         <hutool.version>5.4.0</hutool.version>
         <alibaba.fastjson.version>1.2.73</alibaba.fastjson.version>
+        <commons-lang.version>3.9</commons-lang.version>
     </properties>
 
     <modules>
@@ -90,6 +91,11 @@
                 <groupId>com.alibaba</groupId>
                 <artifactId>fastjson</artifactId>
                 <version>${alibaba.fastjson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>${commons-lang.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
