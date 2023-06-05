@@ -1,7 +1,5 @@
 package com.egrand.sweetapi.plugin;
 
-import com.egrand.cloud.core.exception.OpenException;
-import com.egrand.cloud.core.web.EgdUser;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -76,30 +74,27 @@ public interface LocalFileService {
 
     /**
      * 上传文件
-     * @param egdUser 当前用户
      * @param file 文件
      * @param parentId 父文件夹ID
      * @param key 关键字
      * @return
      */
-    LocalFileInfo upload(EgdUser egdUser, MultipartFile file, Long parentId, String key) throws IOException;
+    LocalFileInfo upload(MultipartFile file, Long parentId, String key) throws IOException;
 
     /**
      * 根据关键字获取文件路径
-     * @param egdUser 当前用户
      * @param key 关键字
      * @return
      */
-    String getFilePath(EgdUser egdUser, String key) throws IOException, OpenException;
+    String getFilePath(String key) throws IOException;
 
     /**
      * 根据关键字下载文件
-     * @param egdUser 当前用户
      * @param key 关键字
      * @return
      * @throws IOException
      */
-    ResponseEntity<?> download(EgdUser egdUser, String key) throws IOException;
+    ResponseEntity<?> download(String key) throws IOException;
 
     /**
      * 获取类型

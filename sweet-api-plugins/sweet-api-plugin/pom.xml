@@ -12,9 +12,6 @@
     <artifactId>sweet-api-plugin</artifactId>
     <name>Sweet API Plugin</name>
     <description>Sweet API Plugin</description>
-    <properties>
-        <main.basedir>${basedir}/../..</main.basedir>
-    </properties>
 
     <dependencies>
         <dependency>

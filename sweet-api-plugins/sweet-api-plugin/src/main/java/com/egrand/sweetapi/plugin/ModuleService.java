@@ -1,6 +1,6 @@
 package com.egrand.sweetapi.plugin;
 
-import com.egrand.cloud.plugin.service.PluginService;
+import com.egrand.sweetplugin.service.PluginService;
 
 /**
  * Module服务插件
