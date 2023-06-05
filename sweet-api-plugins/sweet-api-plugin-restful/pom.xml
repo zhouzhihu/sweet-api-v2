@@ -14,11 +14,11 @@
     <description>Sweet Plugin RESTFul</description>
 
     <properties>
-        <plugin.id>egrand-cloud-plugin-esb-restful</plugin.id>
-        <plugin.class>com.egrand.cloud.plugin.esb.restful.EsbRESTFulPlugin</plugin.class>
-        <plugin.version>1.0.0-SNAPSHOT</plugin.version>
+        <plugin.id>sweet-api-plugin-restful</plugin.id>
+        <plugin.class>com.egrand.sweetapi.plugin.restful.EsbRESTFulPlugin</plugin.class>
+        <plugin.version>1.2.1</plugin.version>
         <plugin.provider>Egrand</plugin.provider>
-        <plugin.description>ESB中RESTFul插件定义，为Sweet-API提供RESTFul操作接口</plugin.description>
+        <plugin.description>Sweet-API中RESTFul插件定义，为Sweet-API提供RESTFul操作接口</plugin.description>
         <plugin.dependencies />
     </properties>
 
