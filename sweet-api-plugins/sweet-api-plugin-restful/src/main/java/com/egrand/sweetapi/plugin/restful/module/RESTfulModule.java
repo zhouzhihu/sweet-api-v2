@@ -1,7 +1,7 @@
 package com.egrand.sweetapi.plugin.restful.module;
 
 import cn.hutool.json.JSONObject;
-import com.egrand.sweetapi.plugin.ModuleService;
+import com.egrand.sweetapi.core.ModuleService;
 import com.egrand.sweetapi.plugin.restful.adapter.RESTfulConnectionInfo;
 import com.egrand.sweetapi.plugin.restful.adapter.RESTfulConnectionStore;
 import com.egrand.sweetplugin.bootstrap.annotation.AutowiredType;

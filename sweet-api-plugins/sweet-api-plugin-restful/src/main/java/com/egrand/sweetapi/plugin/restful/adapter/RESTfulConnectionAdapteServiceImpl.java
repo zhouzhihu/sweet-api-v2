@@ -4,8 +4,8 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
-import com.egrand.sweetapi.plugin.ConnectionAdapteService;
-import com.egrand.sweetapi.plugin.ConnectionBaseInfo;
+import com.egrand.sweetapi.core.ConnectionAdapteService;
+import com.egrand.sweetapi.core.ConnectionBaseInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

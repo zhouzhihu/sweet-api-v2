@@ -1,6 +1,6 @@
 package com.egrand.sweetapi.plugin.restful.adapter;
 
-import com.egrand.sweetapi.plugin.ConnectionBaseInfo;
+import com.egrand.sweetapi.core.ConnectionBaseInfo;
 import lombok.*;
 import lombok.experimental.Accessors;
 
