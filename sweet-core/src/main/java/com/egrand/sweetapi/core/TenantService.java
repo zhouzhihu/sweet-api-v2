@@ -8,4 +8,11 @@ public interface TenantService {
     default String getTenant() {
         return "";
     }
+
+    /**
+     * 清除租户标识
+     */
+    default void clear() {
+
+    }
 }
