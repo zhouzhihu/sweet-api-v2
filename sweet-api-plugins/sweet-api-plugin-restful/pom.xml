@@ -6,7 +6,7 @@
     <parent>
         <artifactId>sweet-api-plugins</artifactId>
         <groupId>com.egrand.sweetapi.plugin</groupId>
-        <version>1.2.1</version>
+        <version>1.2.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>sweet-api-plugin-restful</artifactId>
@@ -24,21 +24,17 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.egrand.sweetapi</groupId>
-            <artifactId>sweet-api-plugin</artifactId>
-            <version>1.2.1</version>
-            <scope>provided</scope>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
-            <scope>provided</scope>
         </dependency>
     </dependencies>
     <build>
