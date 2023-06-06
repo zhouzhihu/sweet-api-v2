@@ -17,6 +17,7 @@
     <modules>
         <module>sweet-api-plugin-restful</module>
         <module>sweet-api-plugin-wechat</module>
+        <module>sweet-api-plugin-excel</module>
     </modules>
 
     <dependencies>

@@ -10,8 +10,8 @@
     </parent>
 
     <artifactId>sweet-api-starter-wechat</artifactId>
-    <name>Sweet Starters Wechat</name>
-    <description>Sweet Starters Wechat</description>
+    <name>Sweet API Starters Wechat</name>
+    <description>Sweet API Starters Wechat</description>
 
     <dependencies>
         <dependency>

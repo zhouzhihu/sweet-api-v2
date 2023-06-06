@@ -5,6 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <modules>
         <module>sweet-api-starter-wechat</module>
+        <module>sweet-api-starter-easyexcel</module>
     </modules>
     <parent>
         <artifactId>sweet-api-parent</artifactId>
@@ -20,6 +21,7 @@
 
     <properties>
         <weixin-java-tools.version>4.5.0</weixin-java-tools.version>
+        <easyexcel.version>2.2.7</easyexcel.version>
     </properties>
 
     <dependencyManagement>
@@ -28,6 +30,11 @@
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>weixin-java-cp</artifactId>
                 <version>${weixin-java-tools.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>easyexcel</artifactId>
+                <version>${easyexcel.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
