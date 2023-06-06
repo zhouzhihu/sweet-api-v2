@@ -45,6 +45,7 @@
     <modules>
         <module>sweet-api</module>
         <module>sweet-api-plugins</module>
+        <module>sweet-api-starters</module>
     </modules>
 
     <dependencyManagement>

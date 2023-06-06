@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <modules>
+        <module>sweet-api-starter-wechat</module>
+    </modules>
+    <parent>
+        <artifactId>sweet-api-parent</artifactId>
+        <groupId>com.egrand.sweetapi</groupId>
+        <version>1.2.1</version>
+    </parent>
+
+    <groupId>com.egrand.sweetapi.starter</groupId>
+    <artifactId>sweet-api-starters</artifactId>
+    <packaging>pom</packaging>
+    <name>Sweet API Starters</name>
+    <description>Sweet API Starters</description>
+
+    <properties>
+        <weixin-java-tools.version>4.5.0</weixin-java-tools.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.github.binarywang</groupId>
+                <artifactId>weixin-java-cp</artifactId>
+                <version>${weixin-java-tools.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>
