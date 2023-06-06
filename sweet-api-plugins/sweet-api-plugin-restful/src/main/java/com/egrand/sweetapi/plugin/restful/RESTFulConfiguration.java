@@ -17,7 +17,7 @@ import java.util.Collections;
 import java.util.List;
 
 @Configuration
-public class EsbRESTFulConfiguration {
+public class RESTFulConfiguration {
     private static final Charset UTF_8;
 
     @Bean

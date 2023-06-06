@@ -15,7 +15,7 @@
 
     <properties>
         <plugin.id>sweet-api-plugin-restful</plugin.id>
-        <plugin.class>com.egrand.sweetapi.plugin.restful.EsbRESTFulPlugin</plugin.class>
+        <plugin.class>com.egrand.sweetapi.plugin.restful.RESTFulPlugin</plugin.class>
         <plugin.version>1.2.1</plugin.version>
         <plugin.provider>Egrand</plugin.provider>
         <plugin.description>Sweet-API中RESTFul插件定义，为Sweet-API提供RESTFul操作接口</plugin.description>
