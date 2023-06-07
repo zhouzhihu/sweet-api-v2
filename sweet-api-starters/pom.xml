@@ -6,6 +6,7 @@
     <modules>
         <module>sweet-api-starter-wechat</module>
         <module>sweet-api-starter-easyexcel</module>
+        <module>sweet-api-starter-mq</module>
     </modules>
     <parent>
         <artifactId>sweet-api-parent</artifactId>
