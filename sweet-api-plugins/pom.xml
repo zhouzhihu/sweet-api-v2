@@ -21,6 +21,7 @@
         <module>sweet-api-plugin-mq</module>
         <module>sweet-api-plugin-task</module>
         <module>sweet-api-plugin-es</module>
+        <module>sweet-api-plugin-redis</module>
     </modules>
 
     <dependencies>

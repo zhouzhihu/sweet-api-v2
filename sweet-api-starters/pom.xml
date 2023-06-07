@@ -8,6 +8,7 @@
         <module>sweet-api-starter-easyexcel</module>
         <module>sweet-api-starter-mq</module>
         <module>sweet-api-starter-es</module>
+        <module>sweet-api-starter-redis</module>
     </modules>
     <parent>
         <artifactId>sweet-api-parent</artifactId>
@@ -26,6 +27,7 @@
         <easyexcel.version>2.2.7</easyexcel.version>
         <bboss.version>6.1.3</bboss.version>
         <elasticsearch.version>6.8.4</elasticsearch.version>
+        <jedis.versin>2.9.0</jedis.versin>
     </properties>
 
     <dependencyManagement>
@@ -62,6 +64,11 @@
                 <groupId>org.elasticsearch</groupId>
                 <artifactId>elasticsearch</artifactId>
                 <version>${elasticsearch.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>redis.clients</groupId>
+                <artifactId>jedis</artifactId>
+                <version>${jedis.versin}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
