@@ -20,6 +20,7 @@
         <module>sweet-api-plugin-excel</module>
         <module>sweet-api-plugin-mq</module>
         <module>sweet-api-plugin-task</module>
+        <module>sweet-api-plugin-es</module>
     </modules>
 
     <dependencies>

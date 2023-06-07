@@ -40,6 +40,7 @@
         <hutool.version>5.4.0</hutool.version>
         <alibaba.fastjson.version>1.2.73</alibaba.fastjson.version>
         <commons-lang.version>3.9</commons-lang.version>
+        <alibaba.fastjson.version>1.2.73</alibaba.fastjson.version>
     </properties>
 
     <modules>
@@ -98,6 +99,11 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
                 <version>${commons-lang.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <version>${alibaba.fastjson.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
