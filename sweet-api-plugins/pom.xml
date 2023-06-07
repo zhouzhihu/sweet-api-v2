@@ -19,6 +19,7 @@
         <module>sweet-api-plugin-wechat</module>
         <module>sweet-api-plugin-excel</module>
         <module>sweet-api-plugin-mq</module>
+        <module>sweet-api-plugin-task</module>
     </modules>
 
     <dependencies>
