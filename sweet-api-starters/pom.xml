@@ -3,14 +3,6 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <modules>
-        <module>sweet-api-starter-wechat</module>
-        <module>sweet-api-starter-easyexcel</module>
-        <module>sweet-api-starter-mq</module>
-        <module>sweet-api-starter-es</module>
-        <module>sweet-api-starter-redis</module>
-        <module>sweet-api-starter-db</module>
-    </modules>
     <parent>
         <artifactId>sweet-api-parent</artifactId>
         <groupId>com.egrand.sweetapi</groupId>
@@ -22,6 +14,15 @@
     <packaging>pom</packaging>
     <name>Sweet API Starters</name>
     <description>Sweet API Starters</description>
+
+    <modules>
+        <module>sweet-api-starter-wechat</module>
+        <module>sweet-api-starter-easyexcel</module>
+        <module>sweet-api-starter-mq</module>
+        <module>sweet-api-starter-es</module>
+        <module>sweet-api-starter-redis</module>
+        <module>sweet-api-starter-db</module>
+    </modules>
 
     <properties>
         <weixin-java-tools.version>4.5.0</weixin-java-tools.version>
