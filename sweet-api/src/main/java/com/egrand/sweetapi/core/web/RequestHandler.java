@@ -7,7 +7,7 @@ import com.egrand.sweetapi.core.context.RequestEntity;
 import com.egrand.sweetapi.core.context.SessionContext;
 import com.egrand.sweetapi.core.exception.ValidateException;
 import com.egrand.sweetapi.core.interceptor.ResultProvider;
-import com.egrand.sweetapi.core.logging.EsbLoggerContext;
+import com.egrand.sweetapi.core.logging.LoggerContext;
 import com.egrand.sweetapi.core.model.*;
 import com.egrand.sweetapi.core.script.DynamicScriptContext;
 import com.egrand.sweetapi.core.script.impl.JsDynamicScriptContext;
@@ -152,10 +152,10 @@ public class RequestHandler {
         RequestContext.setRequestEntity(requestEntity);
         if (requestedFromTest) {
             try {
-                EsbLoggerContext.SESSION.set(clientId);
+                LoggerContext.SESSION.set(clientId);
                 return invokeRequest(requestEntity);
             } finally {
-                EsbLoggerContext.remove();
+                LoggerContext.remove();
             }
         } else {
             return invokeRequest(requestEntity);

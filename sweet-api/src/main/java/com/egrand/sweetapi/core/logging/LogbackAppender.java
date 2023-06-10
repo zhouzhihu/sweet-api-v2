@@ -5,7 +5,7 @@ import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.classic.spi.ThrowableProxy;
 import ch.qos.logback.core.UnsynchronizedAppenderBase;
 
-public class EsbLogbackAppender extends UnsynchronizedAppenderBase<ILoggingEvent> {
+public class LogbackAppender extends UnsynchronizedAppenderBase<ILoggingEvent> {
     @Override
     protected void append(ILoggingEvent event) {
         Formatter formatter = Formatter.create()
@@ -23,6 +23,6 @@ public class EsbLogbackAppender extends UnsynchronizedAppenderBase<ILoggingEvent
         if (proxy instanceof ThrowableProxy) {
             formatter.throwable(((ThrowableProxy) proxy).getThrowable());
         }
-        EsbLoggerContext.println(formatter.toString());
+        LoggerContext.println(formatter.toString());
     }
 }

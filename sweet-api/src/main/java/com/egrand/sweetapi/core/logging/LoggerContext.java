@@ -8,7 +8,7 @@ import java.io.IOException;
 /**
  * 日志上下文
  */
-public interface EsbLoggerContext {
+public interface LoggerContext {
 
 	String LOGGER_NAME = "esb";
 
