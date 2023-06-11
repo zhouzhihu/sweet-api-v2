@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 @ServerEndpoint("/imserver/{userId}")
-//@Component
+@Component
 @Slf4j
 public class WebSocketServer {
     /**静态变量，用来记录当前在线连接数。应该把它设计成线程安全的。*/
