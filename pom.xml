@@ -9,24 +9,17 @@
     <packaging>pom</packaging>
     <name>sweet-api-parent</name>
     <description>auto generate http api</description>
-    <url>https://ssssssss.org/</url>
-    <inceptionYear>2020</inceptionYear>
-    <licenses>
-        <license>
-            <name>The MIT License (MIT)</name>
-            <url>https://github.com/ssssssss-team/magic-api/blob/master/LICENSE</url>
-        </license>
-    </licenses>
+    <inceptionYear>2023</inceptionYear>
     <developers>
         <developer>
-            <name>jmxd</name>
-            <email>838425805@qq.com</email>
+            <name>Wiki</name>
+            <email>13560107927@139.com</email>
         </developer>
     </developers>
     <scm>
-        <url>https://gitee.com/ssssssss-team/magic-api</url>
-        <connection>scm:git:https://gitee.com/ssssssss-team/magic-api.git</connection>
-        <developerConnection>scm:git:https://gitee.com/ssssssss-team/magic-api.git</developerConnection>
+        <url>https://gitee.com/s-sweet/sweet-api</url>
+        <connection>scm:git:https://gitee.com/s-sweet/sweet-api.git</connection>
+        <developerConnection>scm:git:https://gitee.com/s-sweet/sweet-api.git</developerConnection>
     </scm>
 
     <properties>
