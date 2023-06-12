@@ -16,4 +16,4 @@ Sweet-API是基于Java的HTTP API快速接口开发框架，线上完成接口�
 * 支持数据库事务、SQL支持拼接，占位符，判断等语法；
 * 支持文件上传、下载、输出图片；
 
-![技术架构](./_media/editor.png ':size=40%')
+![技术架构](./_media/editor.png ':size=60%')
