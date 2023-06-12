@@ -1,7 +1,7 @@
 # 简介
 Sweet-API是基于Java的HTTP API快速接口开发框架，线上完成接口开发、调试和发布，自动映射为HTTP接口。 无需定义Controller、Service、Dao、Mapper、XML、VO等Java对象即可完成常见的HTTP API接口开发。
 
-![技术架构](http://10.1.10.211/egrand-cloud/sweet-api/blob/master/_media/platform.png ':size=40%')
+![技术架构](./_media/platform.png ':size=40%')
 
 ## 特性
 * 支持MySQL、达梦、Oracle、SQLServer等支持jdbc规范的数据库；
@@ -15,3 +15,5 @@ Sweet-API是基于Java的HTTP API快速接口开发框架，线上完成接口�
 * 支持可插拔式的插件机制；
 * 支持数据库事务、SQL支持拼接，占位符，判断等语法；
 * 支持文件上传、下载、输出图片；
+
+![技术架构](./_media/editor.png ':size=40%')
