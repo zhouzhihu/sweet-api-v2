@@ -73,16 +73,16 @@
 
         <!-- =====================Sweet-API插件相关包 begin====================== -->
         <!-- RESTFul插件 begin -->
-        <dependency>
-            <groupId>com.egrand.sweetapi.plugin</groupId>
-            <artifactId>sweet-api-plugin-restful</artifactId>
-            <version>1.2.1-SNAPSHOT</version>
-            <type>zip</type>
-        </dependency>
-        <dependency>
-            <groupId>com.squareup.okhttp3</groupId>
-            <artifactId>okhttp</artifactId>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>com.egrand.sweetapi.plugin</groupId>-->
+<!--            <artifactId>sweet-api-plugin-restful</artifactId>-->
+<!--            <version>1.2.1-SNAPSHOT</version>-->
+<!--            <type>zip</type>-->
+<!--        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>com.squareup.okhttp3</groupId>-->
+<!--            <artifactId>okhttp</artifactId>-->
+<!--        </dependency>-->
         <!-- RESTFul插件 end -->
 
         <!-- EasyExcel插件 begin -->
@@ -302,6 +302,37 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <!-- git-commit-id插件 -->
+            <plugin>
+                <groupId>pl.project13.maven</groupId>
+                <artifactId>git-commit-id-plugin</artifactId>
+                <version>4.0.4</version>
+                <executions>
+                    <execution>
+                        <id>get-the-git-infos</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <dotGitDirectory>${project.basedir}/.git</dotGitDirectory>
+                    <prefix>git</prefix>
+                    <verbose>false</verbose>
+                    <dateFormat>yyyy-MM-dd HH:mm:ss</dateFormat>
+                    <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+                    <format>json</format>
+                    <!-- git.commit.id.abbrev属性值的长度，取值范围在[2, 40]，默认值7 -->
+                    <abbrevLength>7</abbrevLength>
+                    <gitDescribe>
+                        <skip>false</skip>
+                        <always>false</always>
+                        <dirty>-dirty</dirty>
+                    </gitDescribe>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>com.google.cloud.tools</groupId>
