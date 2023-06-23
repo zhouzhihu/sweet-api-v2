@@ -59,6 +59,7 @@ public class MQApiActuatorAdapteServiceImpl implements ApiActuatorAdapteService 
                     apiActuatorService.execute(mqApiActuatorDTO.getApiId(), initContext(header, message));
                     return true;
                 } catch (ScriptException e) {
+                    log.error(e.getMessage());
                     return false;
                 } finally {
                     this.tenantService.clear();
@@ -72,6 +73,7 @@ public class MQApiActuatorAdapteServiceImpl implements ApiActuatorAdapteService 
                     apiActuatorService.execute(mqApiActuatorDTO.getApiId(), initContext(header, message));
                     return true;
                 } catch (ScriptException e) {
+                    log.error(e.getMessage());
                     return false;
                 } finally {
                     this.tenantService.clear();
