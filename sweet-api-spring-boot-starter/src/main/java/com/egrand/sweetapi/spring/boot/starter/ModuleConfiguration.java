@@ -6,6 +6,7 @@ import com.egrand.sweetapi.core.interceptor.DefaultResultProvider;
 import com.egrand.sweetapi.core.interceptor.ResultProvider;
 import com.egrand.sweetapi.core.service.impl.RequestDynamicRegistry;
 import com.egrand.sweetapi.modules.ModuleServiceFactory;
+import com.egrand.sweetapi.modules.assertion.AssertModule;
 import com.egrand.sweetapi.modules.db.ColumnMapperAdapter;
 import com.egrand.sweetapi.modules.db.DbModule;
 import com.egrand.sweetapi.modules.db.dialect.DialectAdapter;
@@ -80,6 +81,12 @@ public class ModuleConfiguration {
     @ConditionalOnMissingBean
     public EnvModule envModule(Environment environment) {
         return new EnvModule(environment);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public AssertModule assertModule() {
+        return new AssertModule();
     }
 
     @Bean
