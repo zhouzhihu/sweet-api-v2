@@ -109,6 +109,19 @@ public class RequestModule implements ModuleService {
 	}
 
 	/**
+	 * 根据header名获取header
+	 *
+	 * @param name 参数名
+	 */
+	public String getHeader(String name) {
+		HttpServletRequest request = get();
+		if (request != null) {
+			return request.getHeader(name);
+		}
+		return null;
+	}
+
+	/**
 	 * 获取客户端IP
 	 * @param otherHeaderNames
 	 * @return
