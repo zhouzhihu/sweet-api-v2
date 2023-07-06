@@ -11,7 +11,7 @@ import com.egrand.sweetapi.core.TenantService;
 import com.egrand.sweetapi.web.exception.OpenException;
 import com.egrand.sweetapi.web.model.entity.Connection;
 import com.egrand.sweetapi.web.service.ConnectionService;
-import com.egrand.sweetplugin.service.impl.PluginServiceFactory;
+import com.gitee.bluesweeter.plugin.service.impl.PluginServiceFactory;
 import org.pf4j.PluginStateEvent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

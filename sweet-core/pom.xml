@@ -15,7 +15,7 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.egrand.sweetplugin</groupId>
+            <groupId>com.gitee.bluesweeter</groupId>
             <artifactId>sweet-plugin</artifactId>
             <version>${sweetplugin.version}</version>
         </dependency>

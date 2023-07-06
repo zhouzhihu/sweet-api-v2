@@ -1,6 +1,6 @@
 package com.egrand.sweetapi.plugin.wechat;
 
-import com.egrand.sweetplugin.SpringPlugin;
+import com.gitee.bluesweeter.plugin.SpringPlugin;
 import org.pf4j.PluginWrapper;
 
 /**

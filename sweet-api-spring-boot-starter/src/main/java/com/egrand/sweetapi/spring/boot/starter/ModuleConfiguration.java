@@ -19,7 +19,7 @@ import com.egrand.sweetapi.modules.servlet.ResponseModule;
 import com.egrand.sweetapi.modules.spring.EnvModule;
 import com.egrand.sweetapi.modules.sweet.SweetModule;
 import com.egrand.sweetapi.starter.db.DynamicRoutingDataSource;
-import com.egrand.sweetplugin.SpringPluginManager;
+import com.gitee.bluesweeter.plugin.SpringPluginManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;

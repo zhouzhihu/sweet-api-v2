@@ -1,6 +1,6 @@
 package com.egrand.sweetapi.core;
 
-import com.egrand.sweetplugin.service.PluginService;
+import com.gitee.bluesweeter.plugin.service.PluginService;
 
 /**
  * Module服务插件

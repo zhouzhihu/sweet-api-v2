@@ -1,7 +1,7 @@
 package com.egrand;
 
 import com.egrand.sweetapi.web.config.SweetInitializerImpl;
-import com.egrand.sweetplugin.spring.boot.starter.annotations.EnableEgdPlugin;
+import com.gitee.bluesweeter.plugin.spring.boot.starter.annotations.EnableEgdPlugin;
 import org.frameworkset.elasticsearch.boot.BBossESAutoConfiguration;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;

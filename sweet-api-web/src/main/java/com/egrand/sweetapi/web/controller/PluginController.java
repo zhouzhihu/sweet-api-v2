@@ -3,7 +3,7 @@ package com.egrand.sweetapi.web.controller;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.egrand.sweetapi.core.interceptor.ResultBody;
-import com.egrand.sweetplugin.SpringPluginManager;
+import com.gitee.bluesweeter.plugin.SpringPluginManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;

@@ -24,7 +24,7 @@
 
     <properties>
         <spring-boot.version>2.2.9.RELEASE</spring-boot.version>
-        <sweetplugin.version>1.2.1-SNAPSHOT</sweetplugin.version>
+        <sweetplugin.version>1.2.2</sweetplugin.version>
         <java.version>1.8</java.version>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
@@ -54,12 +54,12 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>com.egrand.sweetplugin</groupId>
+                <groupId>com.gitee.bluesweeter</groupId>
                 <artifactId>sweet-plugin</artifactId>
                 <version>${sweetplugin.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.egrand.sweetplugin</groupId>
+                <groupId>com.gitee.bluesweeter</groupId>
                 <artifactId>sweet-plugin-spring-boot-starter</artifactId>
                 <version>${sweetplugin.version}</version>
             </dependency>

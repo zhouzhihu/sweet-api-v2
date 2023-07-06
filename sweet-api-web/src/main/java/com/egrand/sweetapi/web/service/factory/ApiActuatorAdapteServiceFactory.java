@@ -7,7 +7,7 @@ import com.egrand.sweetapi.core.TenantService;
 import com.egrand.sweetapi.web.exception.OpenException;
 import com.egrand.sweetapi.web.model.entity.ApiActuator;
 import com.egrand.sweetapi.web.service.ApiActuatorService;
-import com.egrand.sweetplugin.service.impl.PluginServiceFactory;
+import com.gitee.bluesweeter.plugin.service.impl.PluginServiceFactory;
 import org.pf4j.PluginStateEvent;
 import org.pf4j.PluginWrapper;
 import org.springframework.beans.factory.annotation.Autowired;

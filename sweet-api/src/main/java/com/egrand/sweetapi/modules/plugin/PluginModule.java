@@ -6,7 +6,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.egrand.sweetapi.core.exception.APIException;
 import com.egrand.sweetapi.core.ModuleService;
-import com.egrand.sweetplugin.SpringPluginManager;
+import com.gitee.bluesweeter.plugin.SpringPluginManager;
 import org.pf4j.PluginAlreadyLoadedException;
 import org.pf4j.PluginState;
 import org.pf4j.PluginWrapper;

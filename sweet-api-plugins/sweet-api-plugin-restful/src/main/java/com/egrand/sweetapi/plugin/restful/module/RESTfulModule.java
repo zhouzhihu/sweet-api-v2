@@ -4,7 +4,7 @@ import cn.hutool.json.JSONObject;
 import com.egrand.sweetapi.core.ModuleService;
 import com.egrand.sweetapi.plugin.restful.adapter.RESTfulConnectionInfo;
 import com.egrand.sweetapi.plugin.restful.adapter.RESTfulConnectionStore;
-import com.egrand.sweetplugin.bootstrap.annotation.AutowiredType;
+import com.gitee.bluesweeter.plugin.bootstrap.annotation.AutowiredType;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
