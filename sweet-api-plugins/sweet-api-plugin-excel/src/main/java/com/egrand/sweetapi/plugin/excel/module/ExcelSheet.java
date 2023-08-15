@@ -3,6 +3,7 @@ package com.egrand.sweetapi.plugin.excel.module;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.egrand.sweetapi.core.IPageResult;
 import com.egrand.sweetapi.core.LocalFileServiceFactory;
@@ -341,10 +342,18 @@ public class ExcelSheet {
 
     private void initTplHead() {
         ExcelAnalysisEventListener listener = new ExcelAnalysisEventListener() {
+            private int rowIndex = 0;
+
             @Override
             Integer process(List<Map<Integer, String>> dataMap) {
                 // doNothing
                 return 0;
+            }
+
+            @Override
+            public boolean hasNext(AnalysisContext context) {
+                rowIndex++;
+                return headRowNumber >= rowIndex;
             }
         };
         listener.setReadHeadOnly(true);
