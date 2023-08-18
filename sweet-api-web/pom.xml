@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.egrand.sweetapi</groupId>
     <artifactId>sweet-api-web</artifactId>
-    <version>1.2.1-SNAPSHOT</version>
+    <version>1.2.2-SNAPSHOT</version>
     <name>Sweet-API-Web</name>
     <description>Sweet-API-Web</description>
 
@@ -95,7 +95,7 @@
         <dependency>
             <groupId>com.egrand.sweetapi</groupId>
             <artifactId>sweet-api-spring-boot-starter</artifactId>
-            <version>1.2.1-SNAPSHOT</version>
+            <version>1.2.2-SNAPSHOT</version>
         </dependency>
 
         <!-- =====================Sweet-API插件 begin====================== -->
@@ -103,49 +103,49 @@
 <!--        <dependency>-->
 <!--            <groupId>com.egrand.sweetapi.plugin</groupId>-->
 <!--            <artifactId>sweet-api-plugin-restful</artifactId>-->
-<!--            <version>1.2.1-SNAPSHOT</version>-->
+<!--            <version>1.2.2-SNAPSHOT</version>-->
 <!--            <type>zip</type>-->
 <!--        </dependency>-->
         <!-- EasyExcel插件 -->
         <dependency>
             <groupId>com.egrand.sweetapi.plugin</groupId>
             <artifactId>sweet-api-plugin-excel</artifactId>
-            <version>1.2.1-SNAPSHOT</version>
+            <version>1.2.2-SNAPSHOT</version>
             <type>zip</type>
         </dependency>
         <!-- RabbitMQ插件 -->
         <dependency>
             <groupId>com.egrand.sweetapi.plugin</groupId>
             <artifactId>sweet-api-plugin-mq</artifactId>
-            <version>1.2.1-SNAPSHOT</version>
+            <version>1.2.2-SNAPSHOT</version>
             <type>zip</type>
         </dependency>
         <!-- SpringTask定时任务插件 -->
         <dependency>
             <groupId>com.egrand.sweetapi.plugin</groupId>
             <artifactId>sweet-api-plugin-task</artifactId>
-            <version>1.2.1-SNAPSHOT</version>
+            <version>1.2.2-SNAPSHOT</version>
             <type>zip</type>
         </dependency>
         <!-- 企业微信插件 -->
         <dependency>
             <groupId>com.egrand.sweetapi.plugin</groupId>
             <artifactId>sweet-api-plugin-wechat</artifactId>
-            <version>1.2.1-SNAPSHOT</version>
+            <version>1.2.2-SNAPSHOT</version>
             <type>zip</type>
         </dependency>
         <!-- ElasticSearch插件-->
         <dependency>
             <groupId>com.egrand.sweetapi.plugin</groupId>
             <artifactId>sweet-api-plugin-es</artifactId>
-            <version>1.2.1-SNAPSHOT</version>
+            <version>1.2.2-SNAPSHOT</version>
             <type>zip</type>
         </dependency>
         <!-- Redis插件 -->
         <dependency>
             <groupId>com.egrand.sweetapi.plugin</groupId>
             <artifactId>sweet-api-plugin-redis</artifactId>
-            <version>1.2.1-SNAPSHOT</version>
+            <version>1.2.2-SNAPSHOT</version>
             <type>zip</type>
         </dependency>
         <!-- =====================Sweet-API插件 end====================== -->

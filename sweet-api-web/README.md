@@ -27,49 +27,49 @@ pom.xml中可以预先安装所需要的插件：
     <dependency>
         <groupId>com.egrand.sweetapi.plugin</groupId>
         <artifactId>sweet-api-plugin-restful</artifactId>
-        <version>1.2.1-SNAPSHOT</version>
+        <version>1.2.2-SNAPSHOT</version>
         <type>zip</type>
     </dependency>
     <!-- EasyExcel插件 -->
     <dependency>
         <groupId>com.egrand.sweetapi.plugin</groupId>
         <artifactId>sweet-api-plugin-excel</artifactId>
-        <version>1.2.1-SNAPSHOT</version>
+        <version>1.2.2-SNAPSHOT</version>
         <type>zip</type>
     </dependency>
     <!-- RabbitMQ插件 -->
     <dependency>
         <groupId>com.egrand.sweetapi.plugin</groupId>
         <artifactId>sweet-api-plugin-mq</artifactId>
-        <version>1.2.1-SNAPSHOT</version>
+        <version>1.2.2-SNAPSHOT</version>
         <type>zip</type>
     </dependency>
     <!-- SpringTask定时任务插件 -->
     <dependency>
         <groupId>com.egrand.sweetapi.plugin</groupId>
         <artifactId>sweet-api-plugin-task</artifactId>
-        <version>1.2.1-SNAPSHOT</version>
+        <version>1.2.2-SNAPSHOT</version>
         <type>zip</type>
     </dependency>
     <!-- 企业微信插件 -->
     <dependency>
         <groupId>com.egrand.sweetapi.plugin</groupId>
         <artifactId>sweet-api-plugin-wechat</artifactId>
-        <version>1.2.1-SNAPSHOT</version>
+        <version>1.2.2-SNAPSHOT</version>
         <type>zip</type>
     </dependency>
     <!-- ElasticSearch插件-->
     <dependency>
         <groupId>com.egrand.sweetapi.plugin</groupId>
         <artifactId>sweet-api-plugin-es</artifactId>
-        <version>1.2.1-SNAPSHOT</version>
+        <version>1.2.2-SNAPSHOT</version>
         <type>zip</type>
     </dependency>
     <!-- Redis插件 -->
     <dependency>
         <groupId>com.egrand.sweetapi.plugin</groupId>
         <artifactId>sweet-api-plugin-redis</artifactId>
-        <version>1.2.1-SNAPSHOT</version>
+        <version>1.2.2-SNAPSHOT</version>
         <type>zip</type>
     </dependency>
     ...
