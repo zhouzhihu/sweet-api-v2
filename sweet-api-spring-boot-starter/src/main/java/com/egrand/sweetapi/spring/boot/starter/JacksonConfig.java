@@ -2,6 +2,7 @@ package com.egrand.sweetapi.spring.boot.starter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -24,7 +25,7 @@ public class JacksonConfig {
         // 全局配置序列化返回 JSON 处理
         SimpleModule simpleModule = new SimpleModule();
         //JSON Long ==> String
-        //simpleModule.addSerializer(Long.class, ToStringSerializer.instance);
+        simpleModule.addSerializer(Long.class, ToStringSerializer.instance);
 
         objectMapper.setDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
         //simpleModule.addSerializer(Long.TYPE, ToStringSerializer.instance);
