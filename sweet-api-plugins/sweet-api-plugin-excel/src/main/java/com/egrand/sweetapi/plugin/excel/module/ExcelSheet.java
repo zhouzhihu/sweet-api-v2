@@ -1,5 +1,6 @@
 package com.egrand.sweetapi.plugin.excel.module;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
@@ -102,17 +103,25 @@ public class ExcelSheet {
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
             excelWriter = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead()).build();
+            WriteSheet writeSheet = EasyExcel.writerSheet().build();
+            pageFun.apply(page -> {
+                if (CollUtil.isNotEmpty(page.getRecords())) {
+                    excelWriter.fill(page.getRecords(), writeSheet);
+                } else {
+                    excelWriter.fill(new ArrayList<>(), writeSheet);
+                }
+            });
         } else {
             excelWriter = EasyExcel.write(tmpFilePath).head(this.getHead()).build();
+            pageFun.apply(page -> {
+                WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
+                writeSheet.setSheetNo((int) (page.getPage() * page.getLimit() / EXCEL_SHEET_ROW_MAX_SIZE + 1));
+                writeSheet.setSheetName(this.name + writeSheet.getSheetNo());
+                this.row(page.getRecords());
+                excelWriter.write(this.getDataList(), writeSheet);
+                this.rowMap.clear();
+            });
         }
-        pageFun.apply(page -> {
-            WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
-            writeSheet.setSheetNo((int) (page.getPage() * page.getLimit() / EXCEL_SHEET_ROW_MAX_SIZE + 1));
-            writeSheet.setSheetName(this.name + writeSheet.getSheetNo());
-            this.row(page.getRecords());
-            excelWriter.write(this.getDataList(), writeSheet);
-            this.rowMap.clear();
-        });
         excelWriter.finish();
         return this.excelModule.export(fileName, tmpFilePath);
     }
