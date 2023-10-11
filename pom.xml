@@ -33,7 +33,6 @@
         <hutool.version>5.4.0</hutool.version>
         <alibaba.fastjson.version>1.2.73</alibaba.fastjson.version>
         <commons-lang.version>3.9</commons-lang.version>
-        <alibaba.fastjson.version>1.2.73</alibaba.fastjson.version>
     </properties>
 
     <modules>
