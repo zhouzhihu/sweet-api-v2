@@ -222,9 +222,9 @@ public class WxMpTemplate {
      * @return
      * @throws WxErrorException
      */
-    public String buildAuthorizationUrl(String redirectUri) {
+    public String buildAuthorizationUrl(String redirectUri, String scope) {
         WxMpService wxMpService = wxMpServiceFactory.getWxMpService();
-        return wxMpService.getOAuth2Service().buildAuthorizationUrl(redirectUri, WxConsts.OAuth2Scope.SNSAPI_USERINFO, null);
+        return wxMpService.getOAuth2Service().buildAuthorizationUrl(redirectUri, scope, null);
     }
 
     /**
