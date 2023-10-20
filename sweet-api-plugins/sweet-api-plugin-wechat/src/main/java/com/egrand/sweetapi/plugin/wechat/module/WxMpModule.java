@@ -6,6 +6,7 @@ import cn.hutool.json.JSONUtil;
 import com.egrand.sweetapi.core.*;
 import com.egrand.sweetapi.starter.wechat.core.WxMpTemplate;
 import com.egrand.sweetapi.starter.wechat.toolkit.DynamicWxMpContextHolder;
+import me.chanjar.weixin.common.api.WxConsts;
 import me.chanjar.weixin.common.bean.WxOAuth2UserInfo;
 import me.chanjar.weixin.common.bean.oauth2.WxOAuth2AccessToken;
 import me.chanjar.weixin.common.bean.result.WxMediaUploadResult;
@@ -318,7 +319,17 @@ public class WxMpModule implements ModuleService {
      * @return
      */
     public String buildAuthorizationUrl(String redirectUri) {
-        return this.wxMpTemplate.buildAuthorizationUrl(redirectUri);
+        return this.wxMpTemplate.buildAuthorizationUrl(redirectUri, WxConsts.OAuth2Scope.SNSAPI_BASE);
+    }
+
+    /**
+     * 构造oauth2授权的url连接.
+     * @param redirectUri 用户授权完成后的重定向链接，无需urlencode, 方法内会进行encode
+     * @param scope scope,静默:snsapi_base, 带信息授权:snsapi_userinfo
+     * @return
+     */
+    public String buildAuthorizationUrl(String redirectUri, String scope) {
+        return this.wxMpTemplate.buildAuthorizationUrl(redirectUri, scope);
     }
 
     /**
