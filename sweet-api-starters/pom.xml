@@ -22,6 +22,7 @@
         <module>sweet-api-starter-es</module>
         <module>sweet-api-starter-redis</module>
         <module>sweet-api-starter-db</module>
+        <module>sweet-api-starter-poi</module>
     </modules>
 
     <properties>
