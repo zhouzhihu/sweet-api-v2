@@ -21,7 +21,6 @@ public class HtmlRenderPolicy implements RenderPolicy {
             run.setText("", 0);
             //NiceXWPFDocument document = new NiceXWPFDocument();
             WordUtil.dealHtmlContent(run.getParagraph(), xwpfTemplate.getXWPFDocument(), (String) data);
-            run.addBreak();
             //xwpfTemplate.getXWPFDocument().merge(Collections.singletonList(document).iterator(), run);
         } catch (Exception e) {
             throw new RenderException("HtmlRenderPolicy for " + eleTemplate + "error: " + e.getMessage(), e);
