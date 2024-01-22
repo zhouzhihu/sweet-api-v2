@@ -557,10 +557,13 @@ public class WordUtil {
                 XWPFTableCell tableCell = table.getRow(row).getCell(col);
                 if (styleMap.containsKey("width")) {
                     String width = styleMap.get("width");
-                    if (width.indexOf("px") != -1)
-                        tableCell.setWidth(String.valueOf(Integer.valueOf(width.substring(0, width.indexOf("px"))).intValue()*10));
-                    else
+                    if (width.contains("px")) {
+                        tableCell.setWidth(String.valueOf(Integer.valueOf(width.substring(0, width.indexOf("px"))).intValue() * 10));
+                    } else if (width.contains("pt")) {
+                        tableCell.setWidth(String.valueOf((int) Math.ceil(Float.valueOf(width.substring(0, width.indexOf("pt"))).floatValue() * 96 / 72) * 20));
+                    } else {
                         tableCell.setWidth(width);
+                    }
                 } else {
                     tableCell.setWidth("1000");
                 }
@@ -652,6 +655,7 @@ public class WordUtil {
     }
 
     private static void parseingCell(XWPFTableCell tableCell, Element colElement){
+        /**
         Elements children = colElement.children();
         if(!children.isEmpty()) {
             for (Element element : children) {
@@ -663,6 +667,7 @@ public class WordUtil {
 
             }
         }
+         */
         if(colElement.hasText()) {
             parseingCellImg(tableCell, colElement);
         }
