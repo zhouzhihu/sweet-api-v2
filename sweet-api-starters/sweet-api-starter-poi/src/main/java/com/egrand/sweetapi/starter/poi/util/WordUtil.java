@@ -55,6 +55,8 @@ public class WordUtil {
         html = dealSpecialCharacters(html);
         // 处理不存在p标签的情况（说明：如果直接复制一句话到另外一个输入框，那么就不会生成p标签）
         List<String> extractResultList = getExtractResultList(html);
+        // 删除空行
+        deleteBlankParagraph(paragraph);
         // 处理html
         for (String content : extractResultList) {
             Pattern tablePattern = Pattern.compile("<table.*?</table>");
@@ -111,6 +113,17 @@ public class WordUtil {
         // 正文1
         XWPFTableCell cell = (XWPFTableCell)paragraph.getBody();
         return cell.addParagraph();
+    }
+
+    private static void deleteBlankParagraph(XWPFParagraph paragraph) {
+        XWPFTableCell cell = (XWPFTableCell)paragraph.getBody();
+        List<XWPFParagraph> paragraphs = cell.getParagraphs();
+        for (int i = paragraphs.size() - 1; i >= 0; i--) {
+            XWPFParagraph p = paragraphs.get(i);
+            if (p.getText().trim().isEmpty()) {
+                cell.removeParagraph(i);
+            }
+        }
     }
 
     private static void dealPImg(XWPFParagraph paragraph, String src, Integer width) {
