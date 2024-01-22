@@ -1,8 +1,12 @@
 package com.egrand.sweetapi.starter.poi.plugin;
 
+import com.deepoove.poi.util.Preconditions;
 import com.deepoove.poi.util.TableTools;
 import com.egrand.sweetapi.starter.poi.model.XWPFTableContext;
 import org.apache.poi.xwpf.usermodel.*;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTVMerge;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.STMerge;
 
 import java.util.List;
 import java.util.Map;
@@ -61,7 +65,20 @@ public class LoopRowTableMergeRowRenderPolicy extends LoopRowTableRenderPolicy {
                         to = from + meregeRows[i] - 1;
                     else
                         to = from + meregeRows[i];
-                    TableTools.mergeCellsVertically(table, tableContext.getMergeCol(), from, to);
+                    // TableTools.mergeCellsVertically(table, tableContext.getMergeCol(), from, to);
+                    if (to < from) {
+                        throw new IllegalStateException("To row to be merged must greater than or equal from row.");
+                    }
+                    for(int rowIndex = from; rowIndex <= to; ++rowIndex) {
+                        XWPFTableCell cell = table.getRow(rowIndex).getCell(tableContext.getMergeCol());
+                        CTTcPr tcPr = TableTools.getTcPr(cell);
+                        CTVMerge vMerge = tcPr.addNewVMerge();
+                        if (rowIndex == from) {
+                            vMerge.setVal(STMerge.RESTART);
+                        } else {
+                            vMerge.setVal(STMerge.CONTINUE);
+                        }
+                    }
                     from = to;
                 }
             }
