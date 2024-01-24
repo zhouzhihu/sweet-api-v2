@@ -2,10 +2,7 @@ package com.egrand.sweetapi.starter.poi.test;
 
 import com.deepoove.poi.XWPFTemplate;
 import com.deepoove.poi.config.Configure;
-import com.egrand.sweetapi.starter.poi.plugin.HtmlRenderPolicy;
-import com.egrand.sweetapi.starter.poi.plugin.LoopCheckBoxRenderPolicy;
-import com.egrand.sweetapi.starter.poi.plugin.LoopRowTableMergeRowRenderPolicy;
-import com.egrand.sweetapi.starter.poi.plugin.LoopRowTableRenderPolicy;
+import com.egrand.sweetapi.starter.poi.plugin.*;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -60,7 +57,7 @@ public class Test {
         // 普通表格循环
         List<Map<String, Object>> jdapList = new ArrayList<>();
         Map<String, Object> jdapMap = new HashMap<>();
-        jdapMap.put("yjnr", "研究1");
+        jdapMap.put("yjnr", "研究1\n研究2\n122112323");
         jdapMap.put("yjwcsj", "2021年2月 至 2021年3月");
         jdapList.add(jdapMap);
         jdapMap = new HashMap<>();
@@ -91,9 +88,9 @@ public class Test {
         dataMap.put("jszb", jszbList);
 
         // 单列相同元素行合并（不带头模板）
-        List<Map<String, String>> khzbList = new ArrayList<>();
+        List<Map<String, Object>> khzbList = new ArrayList<>();
 
-        Map<String, String> khzbMap = new HashMap<>();
+        Map<String, Object> khzbMap = new HashMap<>();
         khzbMap.put("name", "经济指标");
         khzbMap.put("content", "经济指标1");
         khzbList.add(khzbMap);
@@ -184,6 +181,9 @@ public class Test {
         xcplbList.add("中药饮片");
         dataMap.put("xcplb", xcplbList);
 
+        // 删除表格行
+        dataMap.put("ndzcys", "5");
+
         String html = "<p>糠酸莫米松乳膏剂：<br />（1）选择合适的基质，解决主药的溶解、分散、乳化均匀等是拟要解决的技术问题。<br />①制得乳膏的稳定性是必须考察的内容，以保证制剂的质量稳定。<br />②乳膏制备工艺扩大生产可行性是本研究可否用于大量工业生产的关键。<br />（2）选定处方中合理的具有代表性的成分作为质控标准，建立定量、定性鉴别的方法是该乳膏的质量保证，也是本项目拟解决的关键技术之一。</p>\n" +
                 "<p><img src=\"http://10.1.10.184:31818/osp/20240116/A91D599D5F3E410B807AA22FB5B66954/12bb76791112b5b2fb436e636647e5f6/a1746b51-c0c7-450a-80ed-48ce09288c1e.jpg\" alt=\"图片\" /></p>\n" +
                 "<table style=\"border-collapse: collapse; width: 731px; height: 45px;\" border=\"1\">\n" +
@@ -222,10 +222,15 @@ public class Test {
                 // 项目类别-其他
                 .bind("xmlbqt", new LoopCheckBoxRenderPolicy())
                 // 项目所产生新产品的类别
-                .bind("xcplb", new LoopCheckBoxRenderPolicy())
+                .bind("abc", new LoopCheckBoxRenderPolicy())
+                // html渲染
                 .bind("html", new HtmlRenderPolicy())
+                // 删除表格行渲染
+                .bind("ndzcys", new RemoveRowTableRenderPolicy())
                 .build();
         XWPFTemplate template = XWPFTemplate.compile(resource, config).render(dataMap);
         template.write(new FileOutputStream("c:\\lxjys-out.docx"));
+
+
     }
 }
