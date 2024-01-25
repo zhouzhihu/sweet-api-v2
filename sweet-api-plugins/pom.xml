@@ -23,6 +23,7 @@
         <module>sweet-api-plugin-es</module>
         <module>sweet-api-plugin-redis</module>
         <module>sweet-api-plugin-db</module>
+        <module>sweet-api-plugin-poi</module>
     </modules>
 
     <dependencies>
