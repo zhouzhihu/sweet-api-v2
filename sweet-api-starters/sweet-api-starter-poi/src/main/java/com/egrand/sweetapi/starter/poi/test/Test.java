@@ -222,7 +222,7 @@ public class Test {
                 // 项目类别-其他
                 .bind("xmlbqt", new LoopCheckBoxRenderPolicy())
                 // 项目所产生新产品的类别
-                .bind("abc", new LoopCheckBoxRenderPolicy())
+                .bind("xcplb", new LoopCheckBoxRenderPolicy())
                 // html渲染
                 .bind("html", new HtmlRenderPolicy())
                 // 删除表格行渲染

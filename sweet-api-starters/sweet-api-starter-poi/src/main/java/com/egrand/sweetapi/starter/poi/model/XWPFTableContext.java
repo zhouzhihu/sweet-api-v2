@@ -1,5 +1,6 @@
 package com.egrand.sweetapi.starter.poi.model;
 
+import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
 
 import java.util.ArrayList;
@@ -9,7 +10,7 @@ import java.util.Map;
 /**
  * 表格操作上下文
  */
-public class XWPFTableContext {
+public class XWPFTableContext extends XWPFRunContext {
 
     /**
      * 操作表格
@@ -41,7 +42,8 @@ public class XWPFTableContext {
      */
     private int[] mergeRows;
 
-    public XWPFTableContext(XWPFTable table, List<Map<String, String>> data, int templateRowIndex, String mergeField, int mergeCol) {
+    public XWPFTableContext(XWPFRun run, XWPFTable table, List<Map<String, String>> data, int templateRowIndex, String mergeField, int mergeCol) {
+        super(run);
         this.table = table;
         this.data = data;
         this.templateRowIndex = templateRowIndex;

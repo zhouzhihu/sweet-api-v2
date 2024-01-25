@@ -1,7 +1,7 @@
 package com.egrand.sweetapi.starter.poi.plugin;
 
-import com.deepoove.poi.util.Preconditions;
 import com.deepoove.poi.util.TableTools;
+import com.egrand.sweetapi.starter.poi.model.XWPFRunContext;
 import com.egrand.sweetapi.starter.poi.model.XWPFTableContext;
 import org.apache.poi.xwpf.usermodel.*;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcPr;
@@ -17,7 +17,7 @@ public class LoopRowTableMergeRowRenderPolicy extends LoopRowTableRenderPolicy {
     /**
      * 回调函数
      */
-    private Function<XWPFTableContext, Object> callback;
+    private Function<XWPFRunContext, Object> callback;
 
     /**
      * 合并字段
@@ -52,8 +52,8 @@ public class LoopRowTableMergeRowRenderPolicy extends LoopRowTableRenderPolicy {
     }
 
     @Override
-    protected void afterloop(XWPFTable table, Object data, int templateRowIndex) {
-        XWPFTableContext tableContext = new XWPFTableContext(table, (List<Map<String, String>>) data, templateRowIndex, this.mergeField, this.mergeCol);
+    protected void afterloop(XWPFRun run, XWPFTable table, Object data, int templateRowIndex) {
+        XWPFTableContext tableContext = new XWPFTableContext(run, table, (List<Map<String, String>>) data, templateRowIndex, this.mergeField, this.mergeCol);
         int mergeCol = tableContext.getMergeCol();
         int[] meregeRows = tableContext.getMergeRows();
         if (-1 != mergeCol) {
@@ -84,10 +84,10 @@ public class LoopRowTableMergeRowRenderPolicy extends LoopRowTableRenderPolicy {
             }
         }
         if (null != this.callback)
-            this.callback.apply(new XWPFTableContext(table, (List<Map<String, String>>) data, templateRowIndex, this.mergeField, this.mergeCol));
+            this.callback.apply(tableContext);
     }
 
-    public LoopRowTableMergeRowRenderPolicy callback(Function<XWPFTableContext, Object> function) {
+    public LoopRowTableMergeRowRenderPolicy callback(Function<XWPFRunContext, Object> function) {
         this.callback = function;
         return this;
     }

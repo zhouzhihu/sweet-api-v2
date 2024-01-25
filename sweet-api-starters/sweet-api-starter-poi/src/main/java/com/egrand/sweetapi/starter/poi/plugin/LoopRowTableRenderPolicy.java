@@ -133,7 +133,7 @@ public class LoopRowTableRenderPolicy implements RenderPolicy {
             }
 
             table.removeRow(templateRowIndex);
-            afterloop(table, data, _templateRowIndex);
+            afterloop(run, table, data, _templateRowIndex);
         } catch (Exception e) {
             throw new RenderException("HackLoopTable for " + eleTemplate + "error: " + e.getMessage(), e);
         }
@@ -144,7 +144,7 @@ public class LoopRowTableRenderPolicy implements RenderPolicy {
         return onSameLine ? getRowIndex(tagRow) : (getRowIndex(tagRow) + 1);
     }
 
-    protected void afterloop(XWPFTable table, Object data, int templateRowIndex) {
+    protected void afterloop(XWPFRun run, XWPFTable table, Object data, int templateRowIndex) {
     }
 
     @SuppressWarnings("unchecked")
