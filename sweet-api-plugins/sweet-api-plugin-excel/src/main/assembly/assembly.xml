@@ -13,6 +13,13 @@
 			<scope>provided</scope>
 			<includes>
 				<include>com.egrand.sweetapi.starter:sweet-api-starter-easyexcel</include>
+				<include>com.alibaba:easyexcel</include>
+				<include>org.apache.poi:poi</include>
+				<include>org.apache.poi:poi-ooxml</include>
+				<include>org.apache.poi:poi-ooxml-schemas</include>
+				<include>org.apache.xmlbeans:xmlbeans</include>
+				<include>commons-codec:commons-codec</include>
+				<include>org.apache.commons:commons-collections4</include>
 			</includes>
 		</dependencySet>
 	</dependencySets>
