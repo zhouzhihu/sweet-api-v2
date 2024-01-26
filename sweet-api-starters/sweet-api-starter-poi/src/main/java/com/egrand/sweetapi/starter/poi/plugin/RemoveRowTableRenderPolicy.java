@@ -25,12 +25,9 @@ public class RemoveRowTableRenderPolicy implements RenderPolicy {
             XWPFTable table = tagCell.getTableRow().getTable();
             int templateRowIndex = getRowIndex(tagCell.getTableRow());
             int deleteRow = Integer.valueOf((String)data);
-            int deleteCount = 0;
             for (int i = 0; i < deleteRow; i++) {
-                int pos = (templateRowIndex + i) - deleteCount;
-                if (table.removeRow(pos)) {
-                    deleteCount ++;
-                }
+                int pos = (templateRowIndex - i);
+                table.removeRow(pos);
             }
         } catch (Exception e) {
             throw new RenderException("RemoveRowTableRenderPolicy for " + eleTemplate + "error: " + e.getMessage(), e);
