@@ -51,6 +51,11 @@ public class WordModule implements ModuleService {
     private File templateFile;
 
     /**
+     * 生成文件路径
+     */
+    private String buildFilePath;
+
+    /**
      * XWPF模板
      */
     private XWPFTemplate template;
@@ -88,32 +93,37 @@ public class WordModule implements ModuleService {
         return this;
     }
 
+    public WordModule filePath(String buildFilePath) throws IOException {
+        this.buildFilePath = buildFilePath;
+        return this;
+    }
+
     public WordModule data(Map<String, Object> data) {
         this.data = data;
         return this;
     }
 
-    public WordModule build() {
+    public WordModule build() throws Exception {
         this.template = XWPFTemplate.compile(this.templateFile, this.configureBuilder.build()).render(data);
+        this.toFile();
         return this;
     }
 
-    public void save() throws IOException {
-        this.template.writeAndClose(new FileOutputStream("/var/local/data/merge/lxjys-out.docx"));
-    }
-
-    public WordModule addWater(String waterText) throws Exception {
+    public WordModule build(String waterText) throws Exception {
+        this.template = XWPFTemplate.compile(this.templateFile, this.configureBuilder.build()).render(data);
         WatermarkUtil.addWaterMark(this.template.getXWPFDocument(), waterText);
+        this.toFile();
         return this;
     }
 
-    public ResponseEntity<?> toPdf(String fileName) throws IOException {
-        String docFilePath = this.toFile();
-        String pdfFilePath = this.getTmpFile("pdf");
-
+    public String toPdf() throws IOException {
+        File file = FileUtil.file(this.buildFilePath);
+        String fileName = file.getName();
+        fileName = fileName.substring(0, fileName.lastIndexOf("."));
+        String pdfFilePath = file.getParentFile().getPath() + fileName + ".pdf";
         FileOutputStream os = new FileOutputStream(new File(pdfFilePath));
         try {
-            Document doc = new Document(docFilePath);
+            Document doc = new Document(this.buildFilePath);
             doc.save(os, SaveFormat.PDF);
         } catch (Exception e) {
             e.printStackTrace();
@@ -127,39 +137,31 @@ public class WordModule implements ModuleService {
                 }
             }
         }
-
-        InputStream is = FileUtil.getInputStream(pdfFilePath);
-        //创建字节数组
-        byte[] buffer = new byte[is.available()];
-        //将流读到字节数组中
-        is.read(buffer);
-        is.close();
-
-        // 删除临时文件
-        if (FileUtil.exist(pdfFilePath))
-            FileUtil.del(pdfFilePath);
-        if (FileUtil.exist(docFilePath))
-            FileUtil.del(docFilePath);
-
-        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header("filename", URLEncoder.encode(fileName + ".pdf", "UTF-8"))
-                .header(HttpHeaders.LAST_MODIFIED, new SimpleDateFormat("EEE, d MMM yyyy hh:mm:ss Z", Locale.ENGLISH).format(new Date()) + " GMT")
-                .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Authorization,filename")
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + URLEncoder.encode(fileName + ".pdf", "UTF-8"))
-                .body(buffer);
+        return pdfFilePath;
     }
 
     public ResponseEntity<?> download(String fileName) throws IOException {
-        String tmpFilePath = this.toFile();
-        InputStream is = FileUtil.getInputStream(tmpFilePath);
+        InputStream is = FileUtil.getInputStream(this.buildFilePath);
         //创建字节数组
         byte[] buffer = new byte[is.available()];
         //将流读到字节数组中
         is.read(buffer);
         is.close();
-        // 删除临时文件
-        if (FileUtil.exist(tmpFilePath))
-            FileUtil.del(tmpFilePath);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header("filename", URLEncoder.encode(fileName + ".docx", "UTF-8"))
+                .header(HttpHeaders.LAST_MODIFIED, new SimpleDateFormat("EEE, d MMM yyyy hh:mm:ss Z", Locale.ENGLISH).format(new Date()) + " GMT")
+                .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Authorization,filename")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + URLEncoder.encode(fileName + ".docx", "UTF-8"))
+                .body(buffer);
+    }
+
+    public ResponseEntity<?> download(String filePath, String fileName) throws IOException {
+        InputStream is = FileUtil.getInputStream(filePath);
+        //创建字节数组
+        byte[] buffer = new byte[is.available()];
+        //将流读到字节数组中
+        is.read(buffer);
+        is.close();
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header("filename", URLEncoder.encode(fileName + ".docx", "UTF-8"))
                 .header(HttpHeaders.LAST_MODIFIED, new SimpleDateFormat("EEE, d MMM yyyy hh:mm:ss Z", Locale.ENGLISH).format(new Date()) + " GMT")
@@ -310,13 +312,12 @@ public class WordModule implements ModuleService {
         return "word";
     }
 
-    private String toFile() throws IOException {
-        String tmpFilePath = this.getTmpFile("docx");
-        this.template.writeAndClose(new FileOutputStream(tmpFilePath));
+    private void toFile() throws IOException {
+        this.template.writeAndClose(new FileOutputStream(this.buildFilePath));
         if (atmFileMap.size() != 0) {
             atmFileMap.forEach((tagName, filePath) -> {
                 try {
-                    AsposeUtil.insertDocument(tmpFilePath, filePath, tagName);
+                    AsposeUtil.insertDocument(this.buildFilePath, filePath, tagName);
                 } catch (Exception e) {
                     System.out.println("合并错误" + e.getMessage());
                 } finally {
@@ -326,7 +327,6 @@ public class WordModule implements ModuleService {
                 }
             });
         }
-        return tmpFilePath;
     }
 
     private String getTmpFile(String type) throws IOException {
