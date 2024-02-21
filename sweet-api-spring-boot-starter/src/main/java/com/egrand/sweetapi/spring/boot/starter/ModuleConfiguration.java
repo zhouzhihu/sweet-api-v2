@@ -73,8 +73,8 @@ public class ModuleConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public SweetModule sweetModule(ModuleServiceFactory moduleServiceFactory, RequestDynamicRegistry requestDynamicRegistry) {
-        return new SweetModule(moduleServiceFactory, requestDynamicRegistry);
+    public SweetModule sweetModule(ModuleServiceFactory moduleServiceFactory, RequestDynamicRegistry requestDynamicRegistry, ResultProvider resultProvider) {
+        return new SweetModule(moduleServiceFactory, requestDynamicRegistry, resultProvider);
     }
 
     @Bean

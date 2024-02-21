@@ -3,6 +3,7 @@ package com.egrand.sweetapi.modules.sweet;
 import com.egrand.sweetapi.core.ApiActuatorService;
 import com.egrand.sweetapi.core.context.RequestEntity;
 import com.egrand.sweetapi.core.exception.APIException;
+import com.egrand.sweetapi.core.interceptor.ResultProvider;
 import com.egrand.sweetapi.core.model.ApiInfo;
 import com.egrand.sweetapi.core.script.DynamicScriptContext;
 import com.egrand.sweetapi.core.script.impl.JsDynamicScriptContext;
@@ -10,12 +11,8 @@ import com.egrand.sweetapi.core.service.impl.RequestDynamicRegistry;
 import com.egrand.sweetapi.core.ModuleService;
 import com.egrand.sweetapi.modules.ModuleServiceFactory;
 import lombok.extern.slf4j.Slf4j;
-
 import javax.script.ScriptException;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-
+import java.util.*;
 import static com.egrand.sweetapi.core.utils.Constants.*;
 
 @Slf4j
@@ -25,9 +22,12 @@ public class SweetModule implements ModuleService, ApiActuatorService {
 
     private final RequestDynamicRegistry requestDynamicRegistry;
 
-    public SweetModule(ModuleServiceFactory moduleServiceFactory, RequestDynamicRegistry requestDynamicRegistry) {
+    private final ResultProvider resultProvider;
+
+    public SweetModule(ModuleServiceFactory moduleServiceFactory, RequestDynamicRegistry requestDynamicRegistry, ResultProvider resultProvider) {
         this.moduleServiceFactory = moduleServiceFactory;
         this.requestDynamicRegistry = requestDynamicRegistry;
+        this.resultProvider = resultProvider;
     }
 
     /**
@@ -37,8 +37,12 @@ public class SweetModule implements ModuleService, ApiActuatorService {
      * @param path    请求路径
      */
     @Override
-    public <T> T execute(String method, String path) throws ScriptException {
-        return this.execute(method, path, null);
+    public <T> T execute(String method, String path) {
+        try {
+            return this.execute(method, path, null);
+        } catch (Throwable root) {
+            return processException(path, root);
+        }
     }
 
     /**
@@ -50,7 +54,11 @@ public class SweetModule implements ModuleService, ApiActuatorService {
      */
     @Override
     public <T> T execute(String method, String path, Map<String, Object> context) throws ScriptException {
-        return this.execute(null, method, path, context);
+        try {
+            return this.execute(null, method, path, context);
+        } catch (Throwable root) {
+            return processException(path, root);
+        }
     }
 
     @Override
@@ -106,6 +114,18 @@ public class SweetModule implements ModuleService, ApiActuatorService {
         if (null != moduleServiceMap && moduleServiceMap.size() != 0) {
             moduleServiceMap.keySet().forEach(key -> context.set(moduleServiceMap.get(key).getType(), moduleServiceMap.get(key)));
         }
+    }
+
+    /**
+     * 异常处理
+     * @param path
+     * @param root
+     * @param <T>
+     * @return
+     */
+    private <T> T processException(String path, Throwable root) {
+        log.error("接口{}请求出错", path, root);
+        return (T) resultProvider.buildException(null, root);
     }
 
     @Override
