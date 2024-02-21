@@ -13,6 +13,7 @@ import com.egrand.sweetapi.core.LocalFileServiceFactory;
 import com.egrand.sweetapi.core.ModuleService;
 import com.egrand.sweetapi.starter.poi.model.XWPFRunContext;
 import com.egrand.sweetapi.starter.poi.plugin.*;
+import com.egrand.sweetapi.starter.poi.util.AsposeUtil;
 import com.egrand.sweetapi.starter.poi.util.WatermarkUtil;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -26,8 +27,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Function;
-
 import static com.egrand.sweetapi.core.LocalFileService.FILE_SERVICE_TYPE_LOCAL;
 
 public class WordModule implements ModuleService {
@@ -37,7 +38,12 @@ public class WordModule implements ModuleService {
     /**
      * 模板数据
      */
-    private Object data = new LinkedHashMap<>();
+    private Object data;
+
+    /**
+     * 附件列表
+     */
+    private Map<String, String> atmFileMap = new LinkedHashMap<>();
 
     /**
      * 模板文件
@@ -82,7 +88,7 @@ public class WordModule implements ModuleService {
         return this;
     }
 
-    public WordModule data(Object data) {
+    public WordModule data(Map<String, Object> data) {
         this.data = data;
         return this;
     }
@@ -261,10 +267,25 @@ public class WordModule implements ModuleService {
      * @param tagNames 标签名称
      * @return
      */
-    public WordModule bindHtmlRenderPolicy(String... tagNames) {
+    public WordModule bindHtmlRenderPolicy(String... tagNames) throws Exception {
         if (tagNames != null) {
             for (String tagName : tagNames) {
-                this.configureBuilder.bind(tagName, new HtmlRenderPolicy());
+                if (((Map<String, Object>)data).containsKey(tagName)) {
+                    String filePath = this.getTmpFile("docx");
+                    AsposeUtil.html2Word((String) ((Map<String, Object>)data).get(tagName), filePath);
+                    atmFileMap.put(tagName, filePath);
+                }
+            }
+        }
+        return this;
+    }
+
+    public WordModule bindAtmRenderPolicy(String... tagNames) throws IOException {
+        if (tagNames != null) {
+            for (String tagName : tagNames) {
+                if (((Map<String, Object>)data).containsKey(tagName)) {
+                    atmFileMap.put(tagName, (String) ((Map<String, Object>)data).get(tagName));
+                }
             }
         }
         return this;
@@ -292,6 +313,19 @@ public class WordModule implements ModuleService {
     private String toFile() throws IOException {
         String tmpFilePath = this.getTmpFile("docx");
         this.template.writeAndClose(new FileOutputStream(tmpFilePath));
+        if (atmFileMap.size() != 0) {
+            atmFileMap.forEach((tagName, filePath) -> {
+                try {
+                    AsposeUtil.insertDocument(tmpFilePath, filePath, tagName);
+                } catch (Exception e) {
+                    System.out.println("合并错误" + e.getMessage());
+                } finally {
+                    // 删除临时文件
+//                    if (FileUtil.exist(filePath))
+//                        FileUtil.del(filePath);
+                }
+            });
+        }
         return tmpFilePath;
     }
 
