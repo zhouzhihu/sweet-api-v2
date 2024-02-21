@@ -10,8 +10,8 @@ import java.io.IOException;
 
 public class TestPdf {
     public static void main(String[] args) throws IOException {
-        String docPath = "c:\\output.docx";
-        String pdfPath = "C:\\output.pdf";
+        String docPath = "c:\\15185197647930442.pdf";
+        String pdfPath = "C:\\15185197647930442.xls";
         doc2pdf(docPath,pdfPath);
     }
 

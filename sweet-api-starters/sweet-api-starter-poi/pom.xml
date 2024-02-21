@@ -13,10 +13,6 @@
     <name>Sweet API Starters poi</name>
     <description>Sweet API Starters poi</description>
 
-    <properties>
-        <apache.commons-lang3.version>3.12.0</apache.commons-lang3.version>
-        <apache.commons-io.version>2.11.0</apache.commons-io.version>
-    </properties>
     <dependencies>
         <dependency>
             <groupId>com.deepoove</groupId>

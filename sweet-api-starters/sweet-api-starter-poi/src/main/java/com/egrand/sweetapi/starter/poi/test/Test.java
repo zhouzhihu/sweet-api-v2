@@ -180,35 +180,275 @@ public class Test {
         xcplbList.add("药品");
         xcplbList.add("中药饮片");
         dataMap.put("xcplb", xcplbList);
+        dataMap.put("zcb", "11");
 
         // 删除表格行
-        dataMap.put("ndzcys", "5");
+        dataMap.put("ndzcys", String.valueOf(khzbList.size()));
 
-        String html = "<p>糠酸莫米松乳膏剂：<br />（1）选择合适的基质，解决主药的溶解、分散、乳化均匀等是拟要解决的技术问题。<br />①制得乳膏的稳定性是必须考察的内容，以保证制剂的质量稳定。<br />②乳膏制备工艺扩大生产可行性是本研究可否用于大量工业生产的关键。<br />（2）选定处方中合理的具有代表性的成分作为质控标准，建立定量、定性鉴别的方法是该乳膏的质量保证，也是本项目拟解决的关键技术之一。</p>\n" +
-                "<p><img src=\"http://10.1.10.184:31818/osp/20240116/A91D599D5F3E410B807AA22FB5B66954/12bb76791112b5b2fb436e636647e5f6/a1746b51-c0c7-450a-80ed-48ce09288c1e.jpg\" alt=\"图片\" /></p>\n" +
-                "<table style=\"border-collapse: collapse; width: 731px; height: 45px;\" border=\"1\">\n" +
+        String html = "<table style=\"border-collapse: collapse; width: 441.3000pt; margin-left: 5.5000pt; border: none;\">\n" +
                 "<tbody>\n" +
-                "<tr>\n" +
-                "<td style=\"width: 364px;\">测试</td>\n" +
-                "<td style=\"width: 364px;\">测试1</td>\n" +
+                "<tr style=\"height: 31.4500pt;\">\n" +
+                "<td style=\"width: 441.3000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" colspan=\"5\" width=\"588\">\n" +
+                "<p>备&nbsp;注（详细说明大额资金支出预算明细）</p>\n" +
+                "<p>1.设备费：90 万元</p>\n" +
+                "</td>\n" +
                 "</tr>\n" +
-                "<tr>\n" +
-                "<td style=\"width: 364px;\">&nbsp;</td>\n" +
-                "<td style=\"width: 364px;\">&nbsp;</td>\n" +
+                "<tr style=\"height: 15.9500pt;\">\n" +
+                "<td style=\"width: 98.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" colspan=\"2\" width=\"130\">\n" +
+                "<p>&nbsp;项目</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 126.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"168\">\n" +
+                "<p>费用（万元）</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 198.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"264\">\n" +
+                "<p>备注</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 19.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: none;\" rowspan=\"3\" width=\"25\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
                 "</tr>\n" +
-                "<tr>\n" +
-                "<td style=\"width: 364px;\">&nbsp;</td>\n" +
-                "<td style=\"width: 364px;\">&nbsp;</td>\n" +
+                "<tr style=\"height: 31.6500pt;\">\n" +
+                "<td style=\"width: 5.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"7\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 92.2000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: none; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"122\">\n" +
+                "<p>合成、分析仪器</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 126.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"168\">\n" +
+                "<p>60</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 198.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"264\">\n" +
+                "<p>1&nbsp;台赛默飞&nbsp;U3000&nbsp;高效液相， 50&nbsp;万/台；&nbsp;旋蒸、加热器、搅拌、玻璃仪器等&nbsp;10&nbsp;万</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 32.2500pt;\">\n" +
+                "<td style=\"width: 5.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"7\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 92.2000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: none; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"122\">\n" +
+                "<p>小试放大器材</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 126.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"168\">\n" +
+                "<p>30</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 198.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"264\">\n" +
+                "<p>小试放大反应釜&nbsp;8&nbsp;万，低温恒温系统 12&nbsp;万，高温浓缩系统&nbsp;10&nbsp;万。</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 47.0000pt;\">\n" +
+                "<td style=\"width: 441.3000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" colspan=\"5\" width=\"588\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "<p>2.材料费：&nbsp;80&nbsp;万元</p>\n" +
+                "<p>主要为原料药和制剂的小试、中试原料试剂，&nbsp;参比、杂质对照品、包材等的费用。</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 15.8000pt;\">\n" +
+                "<td style=\"width: 98.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" colspan=\"2\" width=\"130\">\n" +
+                "<p>&nbsp;项目</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 126.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"168\">\n" +
+                "<p>费用（万元）</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 198.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"264\">\n" +
+                "<p>备注</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 19.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: none;\" rowspan=\"6\" width=\"25\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 31.5500pt;\">\n" +
+                "<td style=\"width: 5.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"7\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 92.2000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: none; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"122\">\n" +
+                "<p>小试</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 126.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"168\">\n" +
+                "<p>2</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 198.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"264\">\n" +
+                "<p>起始物料各 3~5kg，加上溶剂总成本约 2&nbsp;万</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 31.4000pt;\">\n" +
+                "<td style=\"width: 5.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"7\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 92.2000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: none; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"122\">\n" +
+                "<p>中试，及生产验证</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 126.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"168\">\n" +
+                "<p>40</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 198.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"264\">\n" +
+                "<p>中试、验证批， 设计&nbsp;6&nbsp;批中试， 5&nbsp;批验证&nbsp;批，&nbsp;约&nbsp;40&nbsp;万</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 31.4000pt;\">\n" +
+                "<td style=\"width: 5.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"7\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 92.2000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: none; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"122\">\n" +
+                "<p>质量研究耗材</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 126.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"168\">\n" +
+                "<p>30</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 198.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"264\">\n" +
+                "<p>购买色谱柱&nbsp;10&nbsp;根，气相色谱柱&nbsp;3&nbsp;根，分析&nbsp;用试剂、耗材， 标准品等，总计&nbsp;30&nbsp;万；</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 18.2000pt;\">\n" +
+                "<td style=\"width: 5.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"7\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 92.2000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: none; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"122\">\n" +
+                "<p>杂质对照品</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 126.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"168\">\n" +
+                "<p>8</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 198.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"264\">\n" +
+                "<p>对照品杂质约&nbsp;8&nbsp;万</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 18.9500pt;\">\n" +
+                "<td style=\"width: 5.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"7\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 92.2000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: none; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"122\">\n" +
+                "<p>合计</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 126.1000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"168\">\n" +
+                "<p>80</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 198.0500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"264\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "</td>\n" +
                 "</tr>\n" +
                 "</tbody>\n" +
                 "</table>\n" +
-                "<p>糠酸莫米松凝胶剂：<br />（1）凝胶剂基质的制备<br />凝胶剂是由药物和凝胶基质组成的，凝胶基质是药物的载体，对于凝胶剂的质量产生较大的影响，因此，选择好的凝胶基质是很重要的。<br />根据已生产糠酸莫米松凝胶剂厂家的原辅料可知，该产品凝胶基质选择卡波姆，其关键步骤在于pH的调节。<br />（2）选择合适的基质后，药物与基质混合制剂成型亦是拟要解决的技术问题。<br />①制得凝胶剂的稳定性是必须考察的内容，以保证制剂的质量稳定。<br />②凝胶剂制备工艺扩大生产可行性是本研究可否用于大量工业生产的关键。<br />（3）选定处方中合理的具有代表性的成分作为质控标准，建立定量、定性鉴别的方法是该凝胶剂的质量保证。也是本项目拟解决的关键技术之一。</p>";
+                "<p>&nbsp;</p>\n" +
+                "<p>&nbsp;</p>\n" +
+                "<p>&nbsp;</p>\n" +
+                "<p>&nbsp;</p>\n" +
+                "<p>&nbsp;</p>\n" +
+                "<p>&nbsp;</p>\n" +
+                "<table style=\"border-collapse: collapse; width: 441.3000pt; margin-left: 5.5000pt; border: none;\">\n" +
+                "<tbody>\n" +
+                "<tr style=\"height: 286.7500pt;\">\n" +
+                "<td style=\"width: 441.3000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"588\">\n" +
+                "<p>&nbsp;</p>\n" +
+                "<p>3.技术转让费&nbsp;：200 万</p>\n" +
+                "<p>&nbsp;</p>\n" +
+                "<table style=\"border-collapse: collapse; width: 403.9500pt; margin-left: 5.4500pt; border: none;\">\n" +
+                "<tbody>\n" +
+                "<tr style=\"height: 16.0000pt;\">\n" +
+                "<td style=\"width: 305.3500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" colspan=\"2\" width=\"407\">\n" +
+                "<p>项目</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 98.6000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"131\">\n" +
+                "<p>费用（万）</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 23.5500pt;\">\n" +
+                "<td style=\"width: 42.7000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"56\">\n" +
+                "<p>1</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 262.6500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"350\">\n" +
+                "<p>小试工艺</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 98.6000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"131\">\n" +
+                "<p>40</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 15.9000pt;\">\n" +
+                "<td style=\"width: 42.7000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"56\">\n" +
+                "<p>2</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 262.6500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"350\">\n" +
+                "<p>中试工艺</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 98.6000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"131\">\n" +
+                "<p>80</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 15.8000pt;\">\n" +
+                "<td style=\"width: 42.7000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"56\">\n" +
+                "<p>3</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 262.6500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"350\">\n" +
+                "<p>生产验证</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 98.6000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"131\">\n" +
+                "<p>80</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 16.0000pt;\">\n" +
+                "<td style=\"width: 42.7000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"56\">\n" +
+                "<p>总计</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 361.2500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" colspan=\"2\" width=\"481\">\n" +
+                "<p>约&nbsp;200.00&nbsp;&nbsp;万</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "</tbody>\n" +
+                "</table>\n" +
+                "<p>&nbsp;</p>\n" +
+                "<p>4、委外研究费：&nbsp;100&nbsp;万</p>\n" +
+                "<p>&nbsp;</p>\n" +
+                "<table style=\"border-collapse: collapse; width: 404.4500pt; margin-left: 5.4500pt; border: none;\">\n" +
+                "<tbody>\n" +
+                "<tr style=\"height: 16.0000pt;\">\n" +
+                "<td style=\"width: 319.1500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" colspan=\"2\" width=\"425\">\n" +
+                "<p>项目</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 85.3000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"113\">\n" +
+                "<p>费用（万）</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 23.5500pt;\">\n" +
+                "<td style=\"width: 42.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"57\">\n" +
+                "<p>1</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 276.2500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"368\">\n" +
+                "<p>起始物料， 中间体， 成品分析方法开发</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 85.3000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border: 1.0000pt solid #000000;\" width=\"113\">\n" +
+                "<p>60</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 15.9000pt;\">\n" +
+                "<td style=\"width: 42.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"57\">\n" +
+                "<p>2</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 276.2500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"368\">\n" +
+                "<p>杂质合成、杂质（基毒等）研究、标准品标定等</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 85.3000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"113\">\n" +
+                "<p>40</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "<tr style=\"height: 16.0000pt;\">\n" +
+                "<td style=\"width: 42.9000pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" width=\"57\">\n" +
+                "<p>总计</p>\n" +
+                "</td>\n" +
+                "<td style=\"width: 361.5500pt; padding: 0.0000pt 0.0000pt 0.0000pt 0.0000pt; border-left: 1.0000pt solid #000000; border-right: 1.0000pt solid #000000; border-top: none; border-bottom: 1.0000pt solid #000000;\" colspan=\"2\" width=\"482\">\n" +
+                "<p>约&nbsp;100.00&nbsp;&nbsp;万</p>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "</tbody>\n" +
+                "</table>\n" +
+                "</td>\n" +
+                "</tr>\n" +
+                "</tbody>\n" +
+                "</table>";
         dataMap.put("html", html);
 
         String resource = "c:\\lxjys.docx";
         //给需要单独处理的表格绑定处理策略
         LoopRowTableRenderPolicy policy = new LoopRowTableRenderPolicy();
-        Configure config = Configure.builder()
+        Configure config = Configure.builder().useDefaultEL(true)
                 // 表格循环行（带头模板）
                 .bind("jdap", new LoopRowTableRenderPolicy())
                 // 表格循环行（不带头模板）
@@ -230,7 +470,6 @@ public class Test {
                 .build();
         XWPFTemplate template = XWPFTemplate.compile(resource, config).render(dataMap);
         template.write(new FileOutputStream("c:\\lxjys-out.docx"));
-
 
     }
 }
