@@ -93,26 +93,27 @@ public class WordModule implements ModuleService {
         return this;
     }
 
-    public WordModule filePath(String buildFilePath) throws IOException {
-        this.buildFilePath = buildFilePath;
-        return this;
-    }
-
     public WordModule data(Map<String, Object> data) {
         this.data = data;
         return this;
     }
 
-    public WordModule build() throws Exception {
-        this.template = XWPFTemplate.compile(this.templateFile, this.configureBuilder.build()).render(data);
-        this.toFile();
+    public WordModule build(String buildFilePath) throws Exception {
+        this.buildFilePath = buildFilePath;
+        if (!FileUtil.exist(this.buildFilePath)) {
+            this.template = XWPFTemplate.compile(this.templateFile, this.configureBuilder.build()).render(data);
+            this.toFile();
+        }
         return this;
     }
 
-    public WordModule build(String waterText) throws Exception {
-        this.template = XWPFTemplate.compile(this.templateFile, this.configureBuilder.build()).render(data);
-        WatermarkUtil.addWaterMark(this.template.getXWPFDocument(), waterText);
-        this.toFile();
+    public WordModule build(String buildFilePath, String waterText) throws Exception {
+        this.buildFilePath = buildFilePath;
+        if (!FileUtil.exist(this.buildFilePath)) {
+            this.template = XWPFTemplate.compile(this.templateFile, this.configureBuilder.build()).render(data);
+            WatermarkUtil.addWaterMark(this.template.getXWPFDocument(), waterText);
+            this.toFile();
+        }
         return this;
     }
 
