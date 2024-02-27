@@ -110,9 +110,15 @@ public class SweetModule implements ModuleService, ApiActuatorService {
      * @param context
      */
     private void setUpModule(DynamicScriptContext context) {
+        // 注入ModuleService Bean
         Map<String, ModuleService> moduleServiceMap = this.moduleServiceFactory.listPluginService();
         if (null != moduleServiceMap && moduleServiceMap.size() != 0) {
             moduleServiceMap.keySet().forEach(key -> context.set(moduleServiceMap.get(key).getType(), moduleServiceMap.get(key)));
+        }
+        // 注入注解Module
+        Map<String, Object> annotateModuleMap = this.moduleServiceFactory.getAnnotateModuleMap();
+        if (null != annotateModuleMap && annotateModuleMap.size() != 0) {
+            annotateModuleMap.keySet().forEach(key -> context.set(key, annotateModuleMap.get(key)));
         }
     }
 
