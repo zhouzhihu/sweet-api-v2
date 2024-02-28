@@ -121,7 +121,7 @@ public class WordModule implements ModuleService {
         File file = FileUtil.file(this.buildFilePath);
         String fileName = file.getName();
         fileName = fileName.substring(0, fileName.lastIndexOf("."));
-        String pdfFilePath = file.getParentFile().getPath() + fileName + ".pdf";
+        String pdfFilePath = file.getParentFile().getPath() + File.separator + fileName + ".pdf";
         FileOutputStream os = new FileOutputStream(new File(pdfFilePath));
         try {
             Document doc = new Document(this.buildFilePath);
