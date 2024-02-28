@@ -23,7 +23,7 @@ public class WordUtil implements ExtensionPoint {
      */
     public void addWaterMark(String filePath, String destFileName, String water) throws Exception {
         File file = FileUtil.file(filePath);
-        String waterFilePath = file.getParentFile().getParent() +  File.separator + destFileName;
+        String waterFilePath = file.getParentFile().getPath() +  File.separator + destFileName;
         XWPFTemplate template = XWPFTemplate.compile(filePath);
         WatermarkUtil.addWaterMark(template.getXWPFDocument(), water);
         template.writeAndClose(new FileOutputStream(waterFilePath));
