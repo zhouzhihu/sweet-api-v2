@@ -2,7 +2,10 @@ package com.egrand.sweetapi.plugin.poi.module;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.system.OsInfo;
+import cn.hutool.system.SystemUtil;
 import com.aspose.words.Document;
+import com.aspose.words.FontSettings;
 import com.aspose.words.SaveFormat;
 import com.deepoove.poi.XWPFTemplate;
 import com.deepoove.poi.config.Configure;
@@ -15,6 +18,7 @@ import com.egrand.sweetapi.starter.poi.model.XWPFRunContext;
 import com.egrand.sweetapi.starter.poi.plugin.*;
 import com.egrand.sweetapi.starter.poi.util.AsposeUtil;
 import com.egrand.sweetapi.starter.poi.util.WatermarkUtil;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -125,6 +129,13 @@ public class WordModule implements ModuleService {
         FileOutputStream os = new FileOutputStream(new File(pdfFilePath));
         try {
             Document doc = new Document(this.buildFilePath);
+            OsInfo osInfo = SystemUtil.getOsInfo();
+            if(osInfo.isLinux()) {
+                FontSettings fontSettings = new FontSettings();
+                ClassPathResource classPathResource = new ClassPathResource("fonts");
+                fontSettings.setFontsFolder(classPathResource.getFile().getPath(), true);
+                doc.setFontSettings(fontSettings);
+            }
             doc.save(os, SaveFormat.PDF);
         } catch (Exception e) {
             e.printStackTrace();

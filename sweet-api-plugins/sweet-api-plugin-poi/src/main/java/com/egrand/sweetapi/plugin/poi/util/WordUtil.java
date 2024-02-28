@@ -1,14 +1,22 @@
 package com.egrand.sweetapi.plugin.poi.util;
 
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.system.OsInfo;
+import cn.hutool.system.SystemUtil;
+import com.aspose.words.Document;
+import com.aspose.words.FontSettings;
+import com.aspose.words.SaveFormat;
 import com.deepoove.poi.XWPFTemplate;
 import com.egrand.sweetapi.core.Module;
 import com.egrand.sweetapi.starter.poi.util.AsposeUtil;
 import com.egrand.sweetapi.starter.poi.util.WatermarkUtil;
 import org.pf4j.Extension;
 import org.pf4j.ExtensionPoint;
+import org.springframework.core.io.ClassPathResource;
+
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 
 @Module("wordUtil")
 @Extension
@@ -37,6 +45,43 @@ public class WordUtil implements ExtensionPoint {
      */
     public void html2Word(String html, String filePath) throws Exception {
         AsposeUtil.html2Word(html, filePath);
+    }
+
+    /**
+     * word转pdf
+     * @param filePath word路径
+     * @return
+     * @throws IOException
+     */
+    public String word2Pdf(String filePath) throws IOException {
+        File file = FileUtil.file(filePath);
+        String fileName = file.getName();
+        fileName = fileName.substring(0, fileName.lastIndexOf("."));
+        String pdfFilePath = file.getParentFile().getPath() + File.separator + fileName + ".pdf";
+        FileOutputStream os = new FileOutputStream(new File(pdfFilePath));
+        try {
+            Document doc = new Document(filePath);
+            OsInfo osInfo = SystemUtil.getOsInfo();
+            if(osInfo.isLinux()) {
+                FontSettings fontSettings = new FontSettings();
+                ClassPathResource classPathResource = new ClassPathResource("fonts");
+                fontSettings.setFontsFolder(classPathResource.getFile().getPath(), true);
+                doc.setFontSettings(fontSettings);
+            }
+            doc.save(os, SaveFormat.PDF);
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (os != null) {
+                try {
+                    os.flush();
+                    os.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return pdfFilePath;
     }
 
     /**
