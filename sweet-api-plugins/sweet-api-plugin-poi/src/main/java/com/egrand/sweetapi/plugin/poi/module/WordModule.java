@@ -1,5 +1,6 @@
 package com.egrand.sweetapi.plugin.poi.module;
 
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.system.OsInfo;
@@ -28,10 +29,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.LinkedHashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import static com.egrand.sweetapi.core.LocalFileService.FILE_SERVICE_TYPE_LOCAL;
 
@@ -47,7 +45,7 @@ public class WordModule implements ModuleService {
     /**
      * 附件列表
      */
-    private Map<String, String> atmFileMap = new LinkedHashMap<>();
+    private Map<String, List<String>> atmFileMap = new LinkedHashMap<>();
 
     /**
      * 模板文件
@@ -287,7 +285,7 @@ public class WordModule implements ModuleService {
                 if (((Map<String, Object>)data).containsKey(tagName)) {
                     String filePath = this.getTmpFile("docx");
                     AsposeUtil.html2Word((String) ((Map<String, Object>)data).get(tagName), filePath);
-                    atmFileMap.put(tagName, filePath);
+                    atmFileMap.put(tagName, ListUtil.toList(filePath));
                 }
             }
         }
@@ -298,7 +296,8 @@ public class WordModule implements ModuleService {
         if (tagNames != null) {
             for (String tagName : tagNames) {
                 if (((Map<String, Object>)data).containsKey(tagName)) {
-                    atmFileMap.put(tagName, (String) ((Map<String, Object>)data).get(tagName));
+                    List<String> atmList = (List<String>) ((Map<String, Object>)data).get(tagName);
+                    atmList.forEach(atm -> atmFileMap.put(tagName, atmList));
                 }
             }
         }
@@ -327,9 +326,11 @@ public class WordModule implements ModuleService {
     private void toFile() throws IOException {
         this.template.writeAndClose(new FileOutputStream(this.buildFilePath));
         if (atmFileMap.size() != 0) {
-            atmFileMap.forEach((tagName, filePath) -> {
+            atmFileMap.forEach((tagName, filePathList) -> {
                 try {
-                    AsposeUtil.insertDocument(this.buildFilePath, filePath, tagName);
+                    for (String filePath : filePathList) {
+                        AsposeUtil.insertDocument(this.buildFilePath, filePath, tagName);
+                    }
                 } catch (Exception e) {
                     System.out.println("合并错误" + e.getMessage());
                 } finally {
