@@ -261,6 +261,17 @@ public class WordModule implements ModuleService {
     }
 
     /**
+     * 表格循环行策略，多行表格复用渲染
+     * @param tagName 标签名称
+     * @param onSameLine false:带头模板/true:不带头模板
+     * @return
+     */
+    public WordModule bindLoopMultipleRowTableRenderPolicy(String tagName, boolean onSameLine) {
+        this.configureBuilder.bind(tagName, new LoopMultipleRowTableRenderPolicy(onSameLine));
+        return this;
+    }
+
+    /**
      * 复选框生成策略，根据标签值对比标签位置处后面的文本，决定时生成复选框还是选中复选框
      * @param tagNames 标签名称
      * @return
@@ -315,6 +326,15 @@ public class WordModule implements ModuleService {
                 this.configureBuilder.bind(tagName, new RemoveRowTableRenderPolicy());
             }
         }
+        return this;
+    }
+
+    /**
+     * 使用SpringEL表达式
+     * @return
+     */
+    public WordModule useSpringEl() {
+        this.configureBuilder.useSpringEL();
         return this;
     }
 
