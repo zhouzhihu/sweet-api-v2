@@ -292,11 +292,14 @@ public class WordModule implements ModuleService {
      */
     public WordModule bindHtmlRenderPolicy(String... tagNames) throws Exception {
         if (tagNames != null) {
+            Map<String, Object> dataModel = (Map<String, Object>) data;
             for (String tagName : tagNames) {
-                if (((Map<String, Object>)data).containsKey(tagName)) {
+                if (dataModel.containsKey(tagName)) {
                     String filePath = this.getTmpFile("docx");
-                    AsposeUtil.html2Word((String) ((Map<String, Object>)data).get(tagName), filePath);
-                    atmFileMap.put(tagName, ListUtil.toList(filePath));
+                    if (dataModel.get(tagName) != null) {
+                        AsposeUtil.html2Word((String) dataModel.get(tagName), filePath);
+                        atmFileMap.put(tagName, ListUtil.toList(filePath));
+                    }
                 }
             }
         }
