@@ -3,6 +3,9 @@ package com.egrand.sweetapi.plugin.poi.module;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import cn.hutool.system.OsInfo;
 import cn.hutool.system.SystemUtil;
 import com.aspose.words.Document;
@@ -352,7 +355,21 @@ public class WordModule implements ModuleService {
             atmFileMap.forEach((tagName, filePathList) -> {
                 try {
                     for (String filePath : filePathList) {
-                        AsposeUtil.insertDocument(this.buildFilePath, filePath, tagName);
+                        if (JSONUtil.isJsonArray(filePath)) {
+                            JSONArray jsonArray = JSONUtil.parseArray(filePath);
+                            if (jsonArray.size() > 0) {
+                                for (Object json : jsonArray) {
+                                    if (json == null) {
+                                        continue;
+                                    }
+                                    JSONObject atmInfo = (JSONObject) json;
+                                    AsposeUtil.insertText(this.buildFilePath, atmInfo.getStr("title", null), tagName);
+                                    AsposeUtil.insertDocument(this.buildFilePath, atmInfo.getStr("filePath", null), tagName);
+                                }
+                            }
+                        } else {
+                            AsposeUtil.insertDocument(this.buildFilePath, filePath, tagName);
+                        }
                     }
                 } catch (Exception e) {
                     System.out.println("合并错误" + e.getMessage());

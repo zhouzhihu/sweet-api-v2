@@ -1,6 +1,9 @@
 package com.egrand.sweetapi.starter.poi.util;
 
 import com.aspose.words.*;
+
+import java.io.File;
+import java.nio.file.Files;
 import java.util.Iterator;
 
 public class AsposeUtil {
@@ -19,6 +22,17 @@ public class AsposeUtil {
     }
 
     /**
+     * Pdf转为Word
+     * @param srcPath 源文件路径
+     * @param destPath 转化后目标文件路径
+     * @throws Exception
+     */
+    public static void pdf2Word(String srcPath, String destPath) throws Exception {
+        com.aspose.pdf.Document pdfDocument = new com.aspose.pdf.Document(srcPath);
+        pdfDocument.save(destPath, com.aspose.pdf.SaveFormat.DocX);
+    }
+
+    /**
      * 向书签后插入文档
      * @param mainDocPath 主文档
      * @param tobeInsertedPath 拼接的文档
@@ -29,6 +43,51 @@ public class AsposeUtil {
         Document tobeInserted = new Document(tobeInsertedPath);
         Document newDoc = insertDocument(mainDoc, tobeInserted, bookmark);
         newDoc.save(mainDocPath, SaveFormat.DOCX);
+    }
+
+    /**
+     * 向书签后插入文本
+     * @param mainDocPath 主文档
+     * @param text 拼接的文档
+     * @param bookmark 书签
+     */
+    public static void insertText(String mainDocPath, String text, String bookmark) throws Exception {
+        Document mainDoc = new Document(mainDocPath);
+        if (mainDoc != null && text != null && text.length() > 0 && bookmark != null && bookmark.length() > 0) {
+            //构建新文档
+            DocumentBuilder mainDocBuilder = new DocumentBuilder(mainDoc);
+            //获取到书签
+            BookmarkCollection bms = mainDoc.getRange().getBookmarks();
+            Bookmark bm = bms.get(bookmark);
+            if (bm != null) {
+                mainDocBuilder.moveToBookmark(bookmark, true, false);
+                mainDocBuilder.writeln(text);
+                mainDoc.save(mainDocPath, SaveFormat.DOCX);
+            }
+        }
+    }
+
+    /**
+     * 向书签后插入文本
+     * @param mainDocPath 主文档
+     * @param imagePath 图片文件路径
+     * @param bookmark 书签
+     */
+    public static void insertImage(String mainDocPath, String imagePath, String bookmark) throws Exception {
+        Document mainDoc = new Document(mainDocPath);
+        if (mainDoc != null && imagePath != null && imagePath.length() > 0 && bookmark != null && bookmark.length() > 0) {
+            //构建新文档
+            DocumentBuilder mainDocBuilder = new DocumentBuilder(mainDoc);
+            //获取到书签
+            BookmarkCollection bms = mainDoc.getRange().getBookmarks();
+            Bookmark bm = bms.get(bookmark);
+            File imageFile = new File(imagePath);
+            if (bm != null && imageFile.exists()) {
+                mainDocBuilder.moveToBookmark(bookmark, true, false);
+                mainDocBuilder.insertImage(Files.newInputStream(imageFile.toPath()));
+                mainDoc.save(mainDocPath, SaveFormat.DOCX);
+            }
+        }
     }
 
     /**
@@ -51,11 +110,12 @@ public class AsposeUtil {
                 BookmarkCollection bms = mainDoc.getRange().getBookmarks();
                 Bookmark bm = bms.get(bookmark);
                 if (bm != null) {
+                    boolean inline = bm.getBookmarkStart().getAncestor(Table.class) != null;
                     mainDocBuilder.moveToBookmark(bookmark, true, false);
                     mainDocBuilder.writeln();
                     //获取到插入的位置
                     Node insertAfterNode = mainDocBuilder.getCurrentParagraph().getPreviousSibling();
-                    insertDocument(insertAfterNode, mainDoc, tobeInserted);
+                    insertDocument(insertAfterNode, mainDoc, tobeInserted, inline);
                 }
             } else {
                 appendDoc(mainDoc, tobeInserted, true);
@@ -71,7 +131,7 @@ public class AsposeUtil {
      * @param mainDoc 主文档
      * @param srcDoc 源文档
      */
-    private static void insertDocument(Node insertAfterNode, Document mainDoc, Document srcDoc)
+    private static void insertDocument(Node insertAfterNode, Document mainDoc, Document srcDoc, Boolean inline)
             throws Exception {
         if (insertAfterNode.getNodeType() != 8 & insertAfterNode.getNodeType() != 5) {
             throw new Exception("The destination node should be either a paragraph or table.");
@@ -81,6 +141,14 @@ public class AsposeUtil {
             while (null != srcDoc.getLastSection().getBody().getLastParagraph()
                     && !srcDoc.getLastSection().getBody().getLastParagraph().hasChildNodes()) {
                 srcDoc.getLastSection().getBody().getLastParagraph().remove();
+            }
+
+            if (inline) {
+                // 获取所有的表格,并设置自动调整为“根据窗口调整表格”
+                NodeCollection tables = srcDoc.getChildNodes(NodeType.TABLE, true);
+                for (Table table : (Iterable<Table>) tables) {
+                    table.autoFit(AutoFitBehavior.AUTO_FIT_TO_WINDOW);
+                }
             }
 
             NodeImporter importer = new NodeImporter(srcDoc, mainDoc, 1);
@@ -126,7 +194,7 @@ public class AsposeUtil {
                 throw new Exception("Use appendDoc(dstDoc, srcDoc, true) instead of appendDoc(dstDoc, srcDoc, false)");
             }
 
-            insertDocument(node, dstDoc, srcDoc);
+            insertDocument(node, dstDoc, srcDoc, false);
         }
     }
 
