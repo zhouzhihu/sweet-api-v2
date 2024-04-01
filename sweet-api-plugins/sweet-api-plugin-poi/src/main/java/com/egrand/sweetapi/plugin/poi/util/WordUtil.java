@@ -48,6 +48,30 @@ public class WordUtil implements ExtensionPoint {
     }
 
     /**
+     * pdf转为Word
+     * @param filePath pdf路径
+     * @throws Exception
+     */
+    public String pdf2Word(String filePath) throws Exception {
+        File file = FileUtil.file(filePath);
+        String fileName = file.getName();
+        fileName = fileName.substring(0, fileName.lastIndexOf("."));
+        String docxFilePath = file.getParentFile().getPath() + File.separator + fileName + ".docx";
+        this.pdf2Word(filePath, docxFilePath);
+        return docxFilePath;
+    }
+
+    /**
+     * pdf转为Word
+     * @param srcPath pdf路径
+     * @param destPath 转化后word路径
+     * @throws Exception
+     */
+    public void pdf2Word(String srcPath, String destPath) throws Exception {
+        AsposeUtil.pdf2Word(srcPath, destPath);
+    }
+
+    /**
      * word转pdf
      * @param filePath word路径
      * @return

@@ -16,6 +16,7 @@
 				<include>cn.wanghaomiao:JsoupXpath</include>
 				<include>org.jsoup:jsoup</include>
 				<include>com.aspose:aspose-words</include>
+				<include>com.aspose:aspose-pdf</include>
 			</includes>
 		</dependencySet>
 	</dependencySets>
