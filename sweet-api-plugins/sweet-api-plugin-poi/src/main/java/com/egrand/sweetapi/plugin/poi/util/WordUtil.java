@@ -1,5 +1,6 @@
 package com.egrand.sweetapi.plugin.poi.util;
 
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.system.OsInfo;
 import cn.hutool.system.SystemUtil;
@@ -9,6 +10,7 @@ import com.aspose.words.SaveFormat;
 import com.deepoove.poi.XWPFTemplate;
 import com.egrand.sweetapi.core.Module;
 import com.egrand.sweetapi.starter.poi.util.AsposeUtil;
+import com.egrand.sweetapi.starter.poi.util.PdfboxUtil;
 import com.egrand.sweetapi.starter.poi.util.WatermarkUtil;
 import org.pf4j.Extension;
 import org.pf4j.ExtensionPoint;
@@ -17,6 +19,7 @@ import org.springframework.core.io.ClassPathResource;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.Map;
 
 @Module("wordUtil")
 @Extension
@@ -69,6 +72,36 @@ public class WordUtil implements ExtensionPoint {
      */
     public void pdf2Word(String srcPath, String destPath) throws Exception {
         AsposeUtil.pdf2Word(srcPath, destPath);
+    }
+
+    /**
+     * Pdf转为图片
+     * @param filePath pdf路径
+     * @throws Exception
+     */
+    public void pdf2png(String filePath) throws Exception {
+        PdfboxUtil.pdf2png(filePath);
+    }
+
+    /**
+     * 获取书签所在页码
+     * @param mainDocPath 源文档路径
+     * @param bookmarks 书签
+     * @return
+     * @throws Exception
+     */
+    public Map<String, Integer> getPageNumber(String mainDocPath, String... bookmarks) throws Exception {
+        return AsposeUtil.getBookmarkPageNumber(mainDocPath, ListUtil.toList(bookmarks));
+    }
+
+    /**
+     * pdf转为图片
+     * @param srcPath pdf路径
+     * @param directoryPath 转化后目标文件路径
+     * @throws Exception
+     */
+    public void pdf2png(String srcPath, String directoryPath) throws Exception {
+        PdfboxUtil.pdf2png(srcPath, directoryPath);
     }
 
     /**

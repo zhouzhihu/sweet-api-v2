@@ -17,6 +17,10 @@
 				<include>org.jsoup:jsoup</include>
 				<include>com.aspose:aspose-words</include>
 				<include>com.aspose:aspose-pdf</include>
+				<include>org.apache.pdfbox:fontbox</include>
+				<include>org.apache.pdfbox:pdfbox</include>
+				<include>org.apache.pdfbox:pdfbox-tools</include>
+				<include>com.github.librepdf:openpdf</include>
 			</includes>
 		</dependencySet>
 	</dependencySets>

@@ -363,12 +363,17 @@ public class WordModule implements ModuleService {
                                         continue;
                                     }
                                     JSONObject atmInfo = (JSONObject) json;
-                                    AsposeUtil.insertText(this.buildFilePath, atmInfo.getStr("title", null), tagName);
-                                    AsposeUtil.insertDocument(this.buildFilePath, atmInfo.getStr("filePath", null), tagName);
+                                    if (StrUtil.isNotEmpty(atmInfo.getStr("title"))) {
+                                        AsposeUtil.insertText(this.buildFilePath, atmInfo.getStr("title"), tagName, atmInfo.getStr("bookmark"));
+                                    }
+                                    String[] rowArray = atmInfo.getStr("filePath", "").split(";");
+                                    for (String row : rowArray) {
+                                        insertDocument(tagName, row);
+                                    }
                                 }
                             }
                         } else {
-                            AsposeUtil.insertDocument(this.buildFilePath, filePath, tagName);
+                            insertDocument(tagName, filePath);
                         }
                     }
                 } catch (Exception e) {
@@ -385,6 +390,16 @@ public class WordModule implements ModuleService {
     private String getTmpFile(String type) throws IOException {
         LocalFileService localFileService = this.localFileServiceFactory.getService(FILE_SERVICE_TYPE_LOCAL);
         return localFileService.getTmpFilePath("noName" + System.currentTimeMillis() + "." + type);
+    }
+
+    private void insertDocument(String tagName, String filePath) throws Exception {
+        String extName = FileUtil.extName(filePath);
+        extName = extName == null ? "" : extName.toLowerCase();
+        if (ListUtil.toList("png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff").contains(extName)) {
+            AsposeUtil.insertImage(this.buildFilePath, filePath, tagName);
+        } else {
+            AsposeUtil.insertDocument(this.buildFilePath, filePath, tagName);
+        }
     }
 
 }
