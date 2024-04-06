@@ -2,6 +2,8 @@ package com.egrand.sweetapi.plugin.poi.util;
 
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONUtil;
 import cn.hutool.system.OsInfo;
 import cn.hutool.system.SystemUtil;
 import com.aspose.words.Document;
@@ -9,6 +11,7 @@ import com.aspose.words.FontSettings;
 import com.aspose.words.SaveFormat;
 import com.deepoove.poi.XWPFTemplate;
 import com.egrand.sweetapi.core.Module;
+import com.egrand.sweetapi.starter.poi.model.BookmarkText;
 import com.egrand.sweetapi.starter.poi.util.AsposeUtil;
 import com.egrand.sweetapi.starter.poi.util.PdfboxUtil;
 import com.egrand.sweetapi.starter.poi.util.WatermarkUtil;
@@ -150,5 +153,28 @@ public class WordUtil implements ExtensionPoint {
      */
     public void insertDocument(String desPath, String srcPath, String bookmark) throws Exception {
         AsposeUtil.insertDocument(desPath, srcPath, bookmark);
+    }
+
+    /**
+     * 向书签后插入文本
+     * @param srcPath 主文档
+     * @param bookmarkTexts 书签插入文本集合
+     */
+    public void insertBookmarkText(String srcPath, JSONArray bookmarkTexts) throws Exception {
+        AsposeUtil.insertBookmarkText(srcPath, JSONUtil.toList(bookmarkTexts, BookmarkText.class));
+    }
+
+    /**
+     * 清理书签
+     */
+    public void clearBookmark(String srcPath, String... bookmarks) throws Exception {
+        AsposeUtil.clearBookmark(srcPath, bookmarks != null ? ListUtil.toList(bookmarks) : null);
+    }
+
+    /**
+     * 清理页眉、页脚
+     */
+    public void clearHeaderFooter(String srcPath, boolean clearHeader, boolean clearFooter) throws Exception {
+        AsposeUtil.clearHeaderFooter(srcPath, clearHeader, clearFooter);
     }
 }

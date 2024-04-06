@@ -321,6 +321,15 @@ public class WordModule implements ModuleService {
         return this;
     }
 
+    public WordModule bindBookmarkRenderPolicy(String... tagNames) throws IOException {
+        if (tagNames != null) {
+            for (String tagName : tagNames) {
+                this.configureBuilder.bind(tagName, new BookmarkRenderPolicy());
+            }
+        }
+        return this;
+    }
+
     /**
      * 表格行删除策略，从标签所在行位置删除指定标签值的行数
      * @param tagNames 标签名称
@@ -364,7 +373,7 @@ public class WordModule implements ModuleService {
                                     }
                                     JSONObject atmInfo = (JSONObject) json;
                                     if (StrUtil.isNotEmpty(atmInfo.getStr("title"))) {
-                                        AsposeUtil.insertText(this.buildFilePath, atmInfo.getStr("title"), tagName, atmInfo.getStr("bookmark"));
+                                        AsposeUtil.insertText(this.buildFilePath, atmInfo.getStr("title"), true, tagName, atmInfo.getStr("bookmark"));
                                     }
                                     String[] rowArray = atmInfo.getStr("filePath", "").split(";");
                                     for (String row : rowArray) {

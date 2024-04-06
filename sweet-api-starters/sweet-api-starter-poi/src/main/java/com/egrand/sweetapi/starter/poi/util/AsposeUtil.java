@@ -1,6 +1,28 @@
 package com.egrand.sweetapi.starter.poi.util;
 
-import com.aspose.words.*;
+import cn.hutool.core.io.resource.ClassPathResource;
+import cn.hutool.system.OsInfo;
+import cn.hutool.system.SystemUtil;
+import com.aspose.words.AutoFitBehavior;
+import com.aspose.words.Bookmark;
+import com.aspose.words.BookmarkCollection;
+import com.aspose.words.CompositeNode;
+import com.aspose.words.Document;
+import com.aspose.words.DocumentBuilder;
+import com.aspose.words.FontSettings;
+import com.aspose.words.HeaderFooter;
+import com.aspose.words.LayoutCollector;
+import com.aspose.words.Node;
+import com.aspose.words.NodeCollection;
+import com.aspose.words.NodeImporter;
+import com.aspose.words.NodeType;
+import com.aspose.words.Paragraph;
+import com.aspose.words.ParagraphFormat;
+import com.aspose.words.SaveFormat;
+import com.aspose.words.Section;
+import com.aspose.words.Shape;
+import com.aspose.words.Table;
+import com.egrand.sweetapi.starter.poi.model.BookmarkText;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -55,7 +77,7 @@ public class AsposeUtil {
      * @param text 拼接的文档
      * @param bookmark 书签
      */
-    public static void insertText(String mainDocPath, String text, String bookmark, String signBookmark) throws Exception {
+    public static void insertText(String mainDocPath, String text, boolean insertBlank, String bookmark, String signBookmark) throws Exception {
         Document mainDoc = new Document(mainDocPath);
         if (mainDoc != null && text != null && text.length() > 0 && bookmark != null && bookmark.length() > 0) {
             //构建新文档
@@ -65,6 +87,9 @@ public class AsposeUtil {
             Bookmark bm = bms.get(bookmark);
             if (bm != null) {
                 mainDocBuilder.moveToBookmark(bookmark, true, false);
+                if (insertBlank) {
+                    mainDocBuilder.insertParagraph();
+                }
                 if (signBookmark != null && signBookmark.length() > 0) {
                     mainDocBuilder.startBookmark(signBookmark);
                     mainDocBuilder.write(text);
@@ -72,9 +97,35 @@ public class AsposeUtil {
                 } else {
                     mainDocBuilder.write(text);
                 }
-                mainDocBuilder.insertParagraph();
+                if (insertBlank) {
+                    mainDocBuilder.insertParagraph();
+                }
                 mainDoc.save(mainDocPath, SaveFormat.DOCX);
             }
+        }
+    }
+
+    /**
+     * 向书签后插入文本
+     * @param mainDocPath 主文档
+     * @param bookmarkTexts 书签插入文本集合
+     */
+    public static void insertBookmarkText(String mainDocPath, java.util.List<BookmarkText> bookmarkTexts) throws Exception {
+        Document mainDoc = new Document(mainDocPath);
+        if (mainDoc != null && bookmarkTexts != null && bookmarkTexts.size() > 0) {
+            //构建新文档
+            DocumentBuilder mainDocBuilder = new DocumentBuilder(mainDoc);
+            //获取到书签
+            BookmarkCollection bms = mainDoc.getRange().getBookmarks();
+            for (BookmarkText bookmarkText : bookmarkTexts) {
+                String bookmark = bookmarkText.getBookmark();
+                Bookmark bm = bms.get(bookmark);
+                if (bm != null) {
+                    mainDocBuilder.moveToBookmark(bookmark, true, false);
+                    mainDocBuilder.write(bookmarkText.getText());
+                }
+            }
+            mainDoc.save(mainDocPath, SaveFormat.DOCX);
         }
     }
 
@@ -116,9 +167,27 @@ public class AsposeUtil {
     public static Integer getBookmarkPageNumber(String mainDocPath, String bookmark) throws Exception {
         Document mainDoc = new Document(mainDocPath);
         if (mainDoc != null && bookmark != null && bookmark.length() > 0) {
+            /**
+             * Unix环境中的问题可能会发生，因为源文档中使用的字体在处理文档的环境中不可用。计算节点Aspose的页码。
+             * 单词需要建立文档布局。在构建文档布局时，如果Aspe.Words找不到文档中使用的字体，请使用fonts are substituted。
+             * 这可能导致布局差异，因为替换字体可能具有不同的字体度量。反过来，这可能导致LayoutCollector检测到不正确的页码。
+             */
+            OsInfo osInfo = SystemUtil.getOsInfo();
+            if(osInfo.isLinux()) {
+                FontSettings fontSettings = new FontSettings();
+                ClassPathResource classPathResource = new ClassPathResource("fonts");
+                fontSettings.setFontsFolder(classPathResource.getFile().getPath(), true);
+                mainDoc.setFontSettings(fontSettings);
+            }
             // 创建布局收集器
             LayoutCollector layoutCollector = new LayoutCollector(mainDoc);
             mainDoc.updatePageLayout();
+            // 遍历所有段落并设置孤行控制、允许标点溢出边界，做此步骤是为了计算更精准
+            for (Paragraph para : (Iterable<Paragraph>) mainDoc.getChildNodes(NodeType.PARAGRAPH, true)) {
+                ParagraphFormat format = para.getParagraphFormat();
+                format.setWidowControl(true); // 设置孤行控制
+                format.setKeepWithNext(true); // 允许标点溢出边界
+            }
             // 获取所有的书签
             BookmarkCollection bookmarks = mainDoc.getRange().getBookmarks();
             Bookmark bm = bookmarks.get(bookmark);
@@ -137,9 +206,27 @@ public class AsposeUtil {
         Document mainDoc = new Document(mainDocPath);
         Map<String, Integer> bookmarkPageMap = new HashMap<>();
         if (mainDoc != null && bookmarkList != null && bookmarkList.size() > 0) {
+            /**
+             * Unix环境中的问题可能会发生，因为源文档中使用的字体在处理文档的环境中不可用。计算节点Aspose的页码。
+             * 单词需要建立文档布局。在构建文档布局时，如果Aspe.Words找不到文档中使用的字体，请使用fonts are substituted。
+             * 这可能导致布局差异，因为替换字体可能具有不同的字体度量。反过来，这可能导致LayoutCollector检测到不正确的页码。
+             */
+            OsInfo osInfo = SystemUtil.getOsInfo();
+            if(osInfo.isLinux()) {
+                FontSettings fontSettings = new FontSettings();
+                ClassPathResource classPathResource = new ClassPathResource("fonts");
+                fontSettings.setFontsFolder(classPathResource.getFile().getPath(), true);
+                mainDoc.setFontSettings(fontSettings);
+            }
             // 创建布局收集器
             LayoutCollector layoutCollector = new LayoutCollector(mainDoc);
             mainDoc.updatePageLayout();
+            // 遍历所有段落并设置孤行控制、允许标点溢出边界，做此步骤是为了计算更精准
+            for (Paragraph para : (Iterable<Paragraph>) mainDoc.getChildNodes(NodeType.PARAGRAPH, true)) {
+                ParagraphFormat format = para.getParagraphFormat();
+                format.setWidowControl(true); // 设置孤行控制
+                format.setKeepWithNext(true); // 允许标点溢出边界
+            }
             // 获取所有的书签
             BookmarkCollection bookmarks = mainDoc.getRange().getBookmarks();
             for (String bookmark : bookmarkList) {
@@ -150,6 +237,55 @@ public class AsposeUtil {
             }
         }
         return bookmarkPageMap;
+    }
+
+    /**
+     * 清理书签
+     * @param mainDocPath
+     * @param bookmarkList
+     * @throws Exception
+     */
+    public static void clearBookmark(String mainDocPath, java.util.List<String> bookmarkList) throws Exception {
+        Document mainDoc = new Document(mainDocPath);
+        if (mainDoc != null) {
+            // 获取所有的书签
+            BookmarkCollection bookmarks = mainDoc.getRange().getBookmarks();
+            if (bookmarkList == null) {
+                for (Bookmark bm : bookmarks) {
+                    if (bm != null) {
+                        bm.remove();
+                    }
+                }
+            } else {
+                for (String bookmark : bookmarkList) {
+                    Bookmark bm = bookmarks.get(bookmark);
+                    if (bm != null) {
+                        bm.remove();
+                    }
+                }
+            }
+            mainDoc.save(mainDocPath, SaveFormat.DOCX);
+        }
+    }
+
+    /**
+     * 清理页眉、页脚
+     */
+    public static void clearHeaderFooter(String mainDocPath, boolean clearHeader, boolean clearFooter) throws Exception {
+        Document mainDoc = new Document(mainDocPath);
+        if (mainDoc != null) {
+            for (Section section : mainDoc.getSections()) {
+                for (HeaderFooter headerFooter : section.getHeadersFooters()) {
+                    if (clearHeader && headerFooter.isHeader()) {
+                        headerFooter.remove();
+                    }
+                    if (clearFooter && !headerFooter.isHeader()) {
+                        headerFooter.remove();
+                    }
+                }
+            }
+            mainDoc.save(mainDocPath, SaveFormat.DOCX);
+        }
     }
 
     /**
