@@ -44,6 +44,21 @@ public class WordUtil implements ExtensionPoint {
     }
 
     /**
+     * 在同目录下生成带水印的文件，新文件名为原来文件名增加"-water"
+     * @param filePath 需要生成的水印文件
+     * @param destFileName 目标文件名
+     * @param water 水印文字
+     * @throws Exception
+     */
+    public void addMoreWatermarkText(String filePath, String destFileName, String water) throws Exception {
+        File file = FileUtil.file(filePath);
+        String waterFilePath = file.getParentFile().getPath() +  File.separator + destFileName;
+        Document document = new Document(filePath);
+        WatermarkUtil.addMoreWatermarkText(document, water);
+        document.save(waterFilePath);
+    }
+
+    /**
      * html转word
      * @param html html字符串
      * @param filePath 保存的路径
