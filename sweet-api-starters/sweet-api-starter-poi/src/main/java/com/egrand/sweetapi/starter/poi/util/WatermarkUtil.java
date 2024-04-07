@@ -1,5 +1,13 @@
 package com.egrand.sweetapi.starter.poi.util;
 
+import com.aspose.words.Document;
+import com.aspose.words.HeaderFooter;
+import com.aspose.words.HeaderFooterType;
+import com.aspose.words.Paragraph;
+import com.aspose.words.Section;
+import com.aspose.words.Shape;
+import com.aspose.words.ShapeType;
+import com.aspose.words.WrapType;
 import com.microsoft.schemas.office.office.CTLock;
 import com.microsoft.schemas.vml.*;
 import org.apache.poi.ooxml.POIXMLDocumentPart.RelationPart;
@@ -7,6 +15,7 @@ import org.apache.poi.xwpf.usermodel.*;
 import org.openxmlformats.schemas.officeDocument.x2006.sharedTypes.STTrueFalse;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.*;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -15,6 +24,27 @@ import java.util.stream.Stream;
  * 添加水印
  */
 public class WatermarkUtil {
+
+    /**
+     * 插入多个水印，用于需要计算页码数的插入水印
+     * @param watermarkText 水印内容
+     * @param doc Document对象
+     */
+    public static void addMoreWatermarkText(Document doc, String watermarkText) {
+        Paragraph watermarkPara = new Paragraph(doc);
+        //循环添加水印，这里横纵都在一条水平线，不太好看，可以对i和j控制使之有适当位移
+        for (int j = -30; j < 700; j = j + watermarkText.length() * 30) {
+            for (int i = 50; i < 500; i = i + 220) {
+                Shape waterShape = ShapeMore(doc, watermarkText, j, i);
+                watermarkPara.appendChild(waterShape);
+            }
+        }
+        for (Section sect : doc.getSections()) {
+            insertWatermarkIntoHeader(watermarkPara, sect, HeaderFooterType.HEADER_PRIMARY);
+            insertWatermarkIntoHeader(watermarkPara, sect, HeaderFooterType.HEADER_FIRST);
+            insertWatermarkIntoHeader(watermarkPara, sect, HeaderFooterType.HEADER_EVEN);
+        }
+    }
 
     public static void addWaterMark(XWPFDocument doc, String watermark) throws Exception {
         List<XWPFHeader> headerList = new ArrayList<>(doc.getHeaderList());
@@ -146,5 +176,54 @@ public class WatermarkUtil {
         StringBuilder buffer = new StringBuilder(pattern.length() * repeats);
         Stream.generate(() -> pattern).limit(repeats).forEach(buffer::append);
         return new String(buffer);
+    }
+
+    /**
+     * @param doc 操作的文档对象
+     * @param watermarkText 水印内容
+     * @param left 距离左边的距离
+     * @param top 距离顶部的距离
+     * @return
+     */
+    public static Shape ShapeMore(Document doc, String watermarkText, double left, double top){
+        Shape waterShape = new Shape(doc, ShapeType.TEXT_PLAIN_TEXT);
+        //水印内容
+        waterShape.getTextPath().setText(watermarkText);
+        //水印字体
+        waterShape.getTextPath().setFontFamily("宋体");
+        try {
+            //具体字体内容大小进行自定义设置
+            waterShape.setWidth(watermarkText.length() * 30);//水印宽度
+            waterShape.setHeight(40);//水印高度
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        //旋转水印
+        waterShape.setRotation(-15);
+        //填充颜色(没有填充颜色字会变成空心的)
+        waterShape.getFill().setColor(new Color(245, 245, 245));
+        //水印颜色 浅灰色
+        waterShape.setStrokeColor(new Color(245, 245, 245));
+        //将水印放置在页面中心
+        waterShape.setLeft(left);
+        waterShape.setTop(top);
+        //设置包装类型
+        waterShape.setWrapType(WrapType.NONE);
+        return waterShape;
+    }
+
+    /**
+     * 插入水印
+     * @param watermarkPara 水印段落
+     * @param sect 部件
+     * @param headerType 头标类型字段
+     */
+    private static void insertWatermarkIntoHeader(Paragraph watermarkPara, Section sect, int headerType) {
+        HeaderFooter header = sect.getHeadersFooters().getByHeaderFooterType(headerType);
+        if (header == null) {
+            header = new HeaderFooter(sect.getDocument(), headerType);
+            sect.getHeadersFooters().add(header);
+        }
+        header.appendChild(watermarkPara.deepClone(true));
     }
 }
