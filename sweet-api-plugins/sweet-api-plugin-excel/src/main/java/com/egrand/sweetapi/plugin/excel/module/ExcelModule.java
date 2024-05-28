@@ -36,10 +36,10 @@ public class ExcelModule implements ModuleService {
         // 删除临时文件
         FileUtil.del(filePath);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header("filename", URLEncoder.encode(fileName, "UTF-8"))
+                .header("filename", URLEncoder.encode(fileName, "UTF-8").replace("+", "%20"))
                 .header(HttpHeaders.LAST_MODIFIED, new SimpleDateFormat("EEE, d MMM yyyy hh:mm:ss Z", Locale.ENGLISH).format(new Date()) + " GMT")
                 .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Authorization,filename")
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + URLEncoder.encode(fileName, "UTF-8"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + URLEncoder.encode(fileName, "UTF-8").replace("+", "%20"))
                 .body(buffer);
     }
 
