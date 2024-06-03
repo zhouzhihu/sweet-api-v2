@@ -16,6 +16,7 @@ import com.aspose.words.Node;
 import com.aspose.words.NodeCollection;
 import com.aspose.words.NodeImporter;
 import com.aspose.words.NodeType;
+import com.aspose.words.PageSetup;
 import com.aspose.words.Paragraph;
 import com.aspose.words.ParagraphFormat;
 import com.aspose.words.SaveFormat;
@@ -134,8 +135,9 @@ public class AsposeUtil {
      * @param mainDocPath 主文档
      * @param imagePath 图片文件路径
      * @param bookmark 书签
+     * @param scale 图片的缩放比例，例如：50 表示图片宽度缩放到原来的 50%，高度自动按比例调整
      */
-    public static void insertImage(String mainDocPath, String imagePath, String bookmark) throws Exception {
+    public static void insertImage(String mainDocPath, String imagePath, String bookmark, double scale) throws Exception {
         Document mainDoc = new Document(mainDocPath);
         if (mainDoc != null && imagePath != null && imagePath.length() > 0 && bookmark != null && bookmark.length() > 0) {
             //构建新文档
@@ -153,7 +155,15 @@ public class AsposeUtil {
                     BufferedImage buff = ImageIO.read(imageFile);
                     mainDocBuilder.insertImage(buff, cellWidth, cellWidth / buff.getWidth() * buff.getHeight());
                 } else {
-                    mainDocBuilder.insertImage(Files.newInputStream(imageFile.toPath()));
+                    if (scale >= 100) {
+                        mainDocBuilder.insertImage(Files.newInputStream(imageFile.toPath()));
+                    } else {
+                        // 获取当前页面的宽度
+                        PageSetup pageSetup = mainDocBuilder.getPageSetup();
+                        double pageWidth = pageSetup.getPageWidth() - (pageSetup.getLeftMargin() + pageSetup.getRightMargin());
+                        BufferedImage buff = ImageIO.read(imageFile);
+                        mainDocBuilder.insertImage(buff, pageWidth * (scale / 100), pageWidth * (scale / 100) / buff.getWidth() * buff.getHeight());
+                    }
                 }
                 mainDoc.save(mainDocPath, SaveFormat.DOCX);
             }
