@@ -1,6 +1,7 @@
 package com.egrand.sweetapi.plugin.poi.module;
 
 import cn.hutool.core.collection.ListUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
@@ -376,13 +377,20 @@ public class WordModule implements ModuleService {
                                         AsposeUtil.insertText(this.buildFilePath, atmInfo.getStr("title"), true, tagName, atmInfo.getStr("bookmark"));
                                     }
                                     String[] rowArray = atmInfo.getStr("filePath", "").split(";");
+                                    Double[] scaleArray = Convert.convert(Double[].class, StrUtil.splitTrim(atmInfo.getStr("scale", ""), ";"));
+                                    int index = 0;
                                     for (String row : rowArray) {
-                                        insertDocument(tagName, row);
+                                        double scale = 100;
+                                        if (scaleArray.length > index) {
+                                            scale = scaleArray[index] == null ? scale : scaleArray[index].doubleValue();
+                                        }
+                                        insertDocument(tagName, row, scale);
+                                        index++;
                                     }
                                 }
                             }
                         } else {
-                            insertDocument(tagName, filePath);
+                            insertDocument(tagName, filePath, 100);
                         }
                     }
                 } catch (Exception e) {
@@ -401,11 +409,11 @@ public class WordModule implements ModuleService {
         return localFileService.getTmpFilePath("noName" + System.currentTimeMillis() + "." + type);
     }
 
-    private void insertDocument(String tagName, String filePath) throws Exception {
+    private void insertDocument(String tagName, String filePath, double scale) throws Exception {
         String extName = FileUtil.extName(filePath);
         extName = extName == null ? "" : extName.toLowerCase();
         if (ListUtil.toList("png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff").contains(extName)) {
-            AsposeUtil.insertImage(this.buildFilePath, filePath, tagName);
+            AsposeUtil.insertImage(this.buildFilePath, filePath, tagName, scale);
         } else {
             AsposeUtil.insertDocument(this.buildFilePath, filePath, tagName);
         }
