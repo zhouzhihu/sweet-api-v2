@@ -123,6 +123,11 @@ public class WordModule implements ModuleService {
         return this;
     }
 
+    public WordModule buildGramer(String prefix, String suffix) {
+        this.configureBuilder.buildGramer(prefix, suffix);
+        return this;
+    }
+
     public String toPdf() throws IOException {
         File file = FileUtil.file(this.buildFilePath);
         String fileName = file.getName();
