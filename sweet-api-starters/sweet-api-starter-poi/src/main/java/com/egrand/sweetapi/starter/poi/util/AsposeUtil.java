@@ -319,7 +319,7 @@ public class AsposeUtil {
                 Bookmark bm = bms.get(bookmark);
                 if (bm != null) {
                     mainDocBuilder.moveToBookmark(bookmark, true, false);
-                    mainDocBuilder.writeln();
+                    // mainDocBuilder.writeln();
                     boolean inline = bm.getBookmarkStart().getAncestor(Table.class) != null;
                     double cellWidth = mainDocBuilder.getCellFormat().getWidth();
                     //获取到插入的位置

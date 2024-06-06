@@ -15,7 +15,7 @@ public class HtmlRenderPolicy implements RenderPolicy {
         RunTemplate runTemplate = (RunTemplate) eleTemplate;
         XWPFRun run = runTemplate.getRun();
         try {
-            run.setText("", 0);
+            // run.setText("", 0);
             WordUtil.dealHtmlContent(run.getParagraph(), xwpfTemplate.getXWPFDocument(), (String) data);
         } catch (Exception e) {
             throw new RenderException("HtmlRenderPolicy for " + eleTemplate + "error: " + e.getMessage(), e);
