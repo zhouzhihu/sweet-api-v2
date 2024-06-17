@@ -201,6 +201,61 @@ public class ExcelSheet {
                         // TODO 这里可以考虑字段类型转换
                         ExcelHead excelHead = getExcelHeadFromTplHead(colNo);
                         if (null != excelHead) {
+                            rowMap.put(excelHead.getField(), dataMap.get(colNo));
+                        }
+                    });
+                    rowList.add(rowMap);
+                });
+                return rowList;
+            }
+        };
+        EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+                .sheet(name).doRead();
+    }
+
+    /**
+     * 将Excel识别的行列数据转换为适合插入数据库的字段和值的数据结构，如果不配置head对应列，则以列号作为key返回
+     * @param fun
+     */
+    public void execute2(Function<List<Map<String, Object>>, Integer> fun) {
+        ExcelAnalysisEventListener listener = new ExcelAnalysisEventListener() {
+            /**
+             * 处理数据
+             * @param dataMap
+             * @return 是否成功
+             */
+            @Override
+            Integer process(List<Map<Integer, String>> dataMap) {
+                try {
+                    List<Map<String, Object>> rowList = this.getRowList(dataMap);
+                    if (null == rowList || rowList.size() == 0)
+                        return 0;
+                    return fun.apply(rowList);
+                } catch (Exception e) {
+                    log.error(e.getMessage());
+                    return 0;
+                }
+            }
+
+            /**
+             * 将Excel识别的行列数据转换为适合插入数据库的字段和值的数据结构
+             * @param dataList
+             * @return
+             */
+            public List<Map<String, Object>> getRowList(List<Map<Integer, String>> dataList) {
+                if (null == dataList || dataList.size() == 0)
+                    return null;
+                setTplHeadFieldFromHead();
+                List<Map<String, Object>> rowList = new ArrayList<>();
+                dataList.forEach(dataMap -> {
+                    // 构建行数据
+                    Map<String, Object> rowMap = new HashMap<>();
+                    dataMap.keySet().forEach(colNo -> {
+                        // 构建列数据
+                        // TODO 这里可以扩展一些在Excel模板中没有的，但是必须的数据。例如：创建人信息、UNID等，也可以考虑用方法扩展数据
+                        // TODO 这里可以考虑字段类型转换
+                        ExcelHead excelHead = getExcelHeadFromTplHead(colNo);
+                        if (null != excelHead) {
                             String key = excelHead.getField();
                             if (StrUtil.isEmpty(excelHead.getField())) {
                                 key = colNo + "";
