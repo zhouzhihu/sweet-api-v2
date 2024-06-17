@@ -128,6 +128,50 @@ public class ExcelSheet {
         return this.excelModule.export(fileName, tmpFilePath);
     }
 
+
+    /**
+     * 分页导出Excel
+     *
+     * @param fileName 文件名
+     * @param pageFun 回调函数
+     * @param dataMap 单个单元格填充对象
+     * @return
+     * @throws IOException
+     */
+    public ResponseEntity<?> execute2(String fileName, Function<Consumer<IPageResult>, Integer> pageFun, Map<String, Object> dataMap) throws IOException {
+        if (StrUtil.isEmpty(fileName))
+            fileName = "noName" + System.currentTimeMillis() + ".xlsx";
+        else
+            fileName = fileName + ".xlsx";
+        String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        ExcelWriter excelWriter;
+        if (StrUtil.isNotEmpty(this.templateFilePath)) {
+            excelWriter = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead()).build();
+            WriteSheet writeSheet = EasyExcel.writerSheet().build();
+            pageFun.apply(page -> {
+                if(dataMap != null){
+                    excelWriter.fill(dataMap, writeSheet);
+                }
+                if (CollUtil.isNotEmpty(page.getRecords())) {
+                    excelWriter.fill(page.getRecords(), writeSheet);
+                } else {
+                    excelWriter.fill(new ArrayList<>(), writeSheet);
+                }
+            });
+        } else {
+            excelWriter = EasyExcel.write(tmpFilePath).head(this.getHead()).build();
+            pageFun.apply(page -> {
+                WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
+                writeSheet.setSheetNo((int) (page.getPage() * page.getLimit() / EXCEL_SHEET_ROW_MAX_SIZE + 1));
+                writeSheet.setSheetName(this.name + writeSheet.getSheetNo());
+                this.row(page.getRecords());
+                excelWriter.write(this.getDataList(), writeSheet);
+                this.rowMap.clear();
+            });
+        }
+        excelWriter.finish();
+        return this.excelModule.export(fileName, tmpFilePath);
+    }
     /**
      * 不分页导出Excel
      *
