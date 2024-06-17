@@ -70,6 +70,7 @@ public class ExcelSheet {
 
     /**
      * 导出Excel
+     *
      * @param fileName 文件名
      * @return
      * @throws IOException
@@ -90,6 +91,7 @@ public class ExcelSheet {
 
     /**
      * 分页导出Excel
+     *
      * @param fileName 文件名
      * @return
      * @throws IOException
@@ -128,6 +130,7 @@ public class ExcelSheet {
 
     /**
      * 不分页导出Excel
+     *
      * @param fileName 文件名
      * @return
      * @throws IOException
@@ -156,6 +159,7 @@ public class ExcelSheet {
 
     /**
      * 导入Excel
+     *
      * @param fun 回调函数
      */
     public void execute(Function<List<Map<String, Object>>, Integer> fun) {
@@ -197,7 +201,11 @@ public class ExcelSheet {
                         // TODO 这里可以考虑字段类型转换
                         ExcelHead excelHead = getExcelHeadFromTplHead(colNo);
                         if (null != excelHead) {
-                            rowMap.put(excelHead.getField(), dataMap.get(colNo));
+                            String key = excelHead.getField();
+                            if (StrUtil.isEmpty(excelHead.getField())) {
+                                key = colNo + "";
+                            }
+                            rowMap.put(key, dataMap.get(colNo));
                         }
                     });
                     rowList.add(rowMap);
@@ -211,6 +219,7 @@ public class ExcelSheet {
 
     /**
      * 上传模板文件，并获取模板头信息
+     *
      * @param tplFile
      * @return
      * @throws IOException
@@ -223,6 +232,7 @@ public class ExcelSheet {
 
     /**
      * 指定本地文件key，从远程文件服务器下载文件
+     *
      * @param key 关键字
      * @return
      * @throws IOException
@@ -235,6 +245,7 @@ public class ExcelSheet {
 
     /**
      * 指定本地文件，并获取模板头信息
+     *
      * @param path 路径
      * @return
      * @throws IOException
@@ -251,6 +262,7 @@ public class ExcelSheet {
 
     /**
      * 获取模板头
+     *
      * @return
      */
     public LinkedList<ExcelHead> getTplHeadList() {
@@ -259,6 +271,7 @@ public class ExcelSheet {
 
     /**
      * 设置Sheet名称
+     *
      * @param name 名称
      * @return
      */
@@ -269,6 +282,7 @@ public class ExcelSheet {
 
     /**
      * 设置Sheet头行数
+     *
      * @param headRowNumber 头行号
      * @return
      */
@@ -279,6 +293,7 @@ public class ExcelSheet {
 
     /**
      * 增加头
+     *
      * @param field 字段
      * @param value 列值
      * @return
@@ -290,6 +305,7 @@ public class ExcelSheet {
 
     /**
      * 增加头
+     *
      * @param heads 头集合
      * @return
      */
@@ -303,8 +319,9 @@ public class ExcelSheet {
 
     /**
      * 增加行数据
+     *
      * @param rowNumber 行号
-     * @param row 行数据
+     * @param row       行数据
      * @return
      */
     public ExcelSheet row(Integer rowNumber, Map<String, Object> row) {
@@ -364,6 +381,7 @@ public class ExcelSheet {
 
     /**
      * 批量增加行数据
+     *
      * @param rows 批量行数据
      * @return
      */
@@ -407,6 +425,7 @@ public class ExcelSheet {
 
     /**
      * 获取头数据
+     *
      * @return
      */
     private List<List<String>> getHead() {
@@ -427,6 +446,7 @@ public class ExcelSheet {
 
     /**
      * 获取数据
+     *
      * @return
      */
     private List<List<Object>> getDataList() {
@@ -468,6 +488,7 @@ public class ExcelSheet {
 
     /**
      * 从头中获取字段所属列号
+     *
      * @param field 列名
      * @return 返回列号
      */
@@ -476,7 +497,7 @@ public class ExcelSheet {
         boolean isHave = false;
         for (ExcelHead excelHead : this.headList) {
             colNo++;
-            if(excelHead.getField().equals(field)) {
+            if (excelHead.getField().equals(field)) {
                 isHave = true;
                 break;
             }
