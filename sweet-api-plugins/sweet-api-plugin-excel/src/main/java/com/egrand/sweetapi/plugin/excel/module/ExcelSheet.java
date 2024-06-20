@@ -70,6 +70,7 @@ public class ExcelSheet {
 
     /**
      * 导出Excel
+     *
      * @param fileName 文件名
      * @return
      * @throws IOException
@@ -90,6 +91,7 @@ public class ExcelSheet {
 
     /**
      * 分页导出Excel
+     *
      * @param fileName 文件名
      * @return
      * @throws IOException
@@ -126,8 +128,53 @@ public class ExcelSheet {
         return this.excelModule.export(fileName, tmpFilePath);
     }
 
+
+    /**
+     * 分页导出Excel
+     *
+     * @param fileName 文件名
+     * @param pageFun 回调函数
+     * @param dataMap 单个单元格填充对象
+     * @return
+     * @throws IOException
+     */
+    public ResponseEntity<?> execute2(String fileName, Function<Consumer<IPageResult>, Integer> pageFun, Map<String, Object> dataMap) throws IOException {
+        if (StrUtil.isEmpty(fileName))
+            fileName = "noName" + System.currentTimeMillis() + ".xlsx";
+        else
+            fileName = fileName + ".xlsx";
+        String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        ExcelWriter excelWriter;
+        if (StrUtil.isNotEmpty(this.templateFilePath)) {
+            excelWriter = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead()).build();
+            WriteSheet writeSheet = EasyExcel.writerSheet().build();
+            pageFun.apply(page -> {
+                if(dataMap != null){
+                    excelWriter.fill(dataMap, writeSheet);
+                }
+                if (CollUtil.isNotEmpty(page.getRecords())) {
+                    excelWriter.fill(page.getRecords(), writeSheet);
+                } else {
+                    excelWriter.fill(new ArrayList<>(), writeSheet);
+                }
+            });
+        } else {
+            excelWriter = EasyExcel.write(tmpFilePath).head(this.getHead()).build();
+            pageFun.apply(page -> {
+                WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
+                writeSheet.setSheetNo((int) (page.getPage() * page.getLimit() / EXCEL_SHEET_ROW_MAX_SIZE + 1));
+                writeSheet.setSheetName(this.name + writeSheet.getSheetNo());
+                this.row(page.getRecords());
+                excelWriter.write(this.getDataList(), writeSheet);
+                this.rowMap.clear();
+            });
+        }
+        excelWriter.finish();
+        return this.excelModule.export(fileName, tmpFilePath);
+    }
     /**
      * 不分页导出Excel
+     *
      * @param fileName 文件名
      * @return
      * @throws IOException
@@ -156,6 +203,7 @@ public class ExcelSheet {
 
     /**
      * 导入Excel
+     *
      * @param fun 回调函数
      */
     public void execute(Function<List<Map<String, Object>>, Integer> fun) {
@@ -210,7 +258,67 @@ public class ExcelSheet {
     }
 
     /**
+     * 将Excel识别的行列数据转换为适合插入数据库的字段和值的数据结构，如果不配置head对应列，则以列号作为key返回
+     * @param fun
+     */
+    public void execute2(Function<List<Map<String, Object>>, Integer> fun) {
+        ExcelAnalysisEventListener listener = new ExcelAnalysisEventListener() {
+            /**
+             * 处理数据
+             * @param dataMap
+             * @return 是否成功
+             */
+            @Override
+            Integer process(List<Map<Integer, String>> dataMap) {
+                try {
+                    List<Map<String, Object>> rowList = this.getRowList(dataMap);
+                    if (null == rowList || rowList.size() == 0)
+                        return 0;
+                    return fun.apply(rowList);
+                } catch (Exception e) {
+                    log.error(e.getMessage());
+                    return 0;
+                }
+            }
+
+            /**
+             * 将Excel识别的行列数据转换为适合插入数据库的字段和值的数据结构
+             * @param dataList
+             * @return
+             */
+            public List<Map<String, Object>> getRowList(List<Map<Integer, String>> dataList) {
+                if (null == dataList || dataList.size() == 0)
+                    return null;
+                setTplHeadFieldFromHead();
+                List<Map<String, Object>> rowList = new ArrayList<>();
+                dataList.forEach(dataMap -> {
+                    // 构建行数据
+                    Map<String, Object> rowMap = new HashMap<>();
+                    dataMap.keySet().forEach(colNo -> {
+                        // 构建列数据
+                        // TODO 这里可以扩展一些在Excel模板中没有的，但是必须的数据。例如：创建人信息、UNID等，也可以考虑用方法扩展数据
+                        // TODO 这里可以考虑字段类型转换
+                        ExcelHead excelHead = getExcelHeadFromTplHead(colNo);
+                        if (null != excelHead) {
+                            String key = excelHead.getField();
+                            if (StrUtil.isEmpty(excelHead.getField())) {
+                                key = colNo + "";
+                            }
+                            rowMap.put(key, dataMap.get(colNo));
+                        }
+                    });
+                    rowList.add(rowMap);
+                });
+                return rowList;
+            }
+        };
+        EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+                .sheet(name).doRead();
+    }
+
+    /**
      * 上传模板文件，并获取模板头信息
+     *
      * @param tplFile
      * @return
      * @throws IOException
@@ -223,6 +331,7 @@ public class ExcelSheet {
 
     /**
      * 指定本地文件key，从远程文件服务器下载文件
+     *
      * @param key 关键字
      * @return
      * @throws IOException
@@ -235,6 +344,7 @@ public class ExcelSheet {
 
     /**
      * 指定本地文件，并获取模板头信息
+     *
      * @param path 路径
      * @return
      * @throws IOException
@@ -251,6 +361,7 @@ public class ExcelSheet {
 
     /**
      * 获取模板头
+     *
      * @return
      */
     public LinkedList<ExcelHead> getTplHeadList() {
@@ -259,6 +370,7 @@ public class ExcelSheet {
 
     /**
      * 设置Sheet名称
+     *
      * @param name 名称
      * @return
      */
@@ -269,6 +381,7 @@ public class ExcelSheet {
 
     /**
      * 设置Sheet头行数
+     *
      * @param headRowNumber 头行号
      * @return
      */
@@ -279,6 +392,7 @@ public class ExcelSheet {
 
     /**
      * 增加头
+     *
      * @param field 字段
      * @param value 列值
      * @return
@@ -290,6 +404,7 @@ public class ExcelSheet {
 
     /**
      * 增加头
+     *
      * @param heads 头集合
      * @return
      */
@@ -303,8 +418,9 @@ public class ExcelSheet {
 
     /**
      * 增加行数据
+     *
      * @param rowNumber 行号
-     * @param row 行数据
+     * @param row       行数据
      * @return
      */
     public ExcelSheet row(Integer rowNumber, Map<String, Object> row) {
@@ -364,6 +480,7 @@ public class ExcelSheet {
 
     /**
      * 批量增加行数据
+     *
      * @param rows 批量行数据
      * @return
      */
@@ -407,6 +524,7 @@ public class ExcelSheet {
 
     /**
      * 获取头数据
+     *
      * @return
      */
     private List<List<String>> getHead() {
@@ -427,6 +545,7 @@ public class ExcelSheet {
 
     /**
      * 获取数据
+     *
      * @return
      */
     private List<List<Object>> getDataList() {
@@ -468,6 +587,7 @@ public class ExcelSheet {
 
     /**
      * 从头中获取字段所属列号
+     *
      * @param field 列名
      * @return 返回列号
      */
@@ -476,7 +596,7 @@ public class ExcelSheet {
         boolean isHave = false;
         for (ExcelHead excelHead : this.headList) {
             colNo++;
-            if(excelHead.getField().equals(field)) {
+            if (excelHead.getField().equals(field)) {
                 isHave = true;
                 break;
             }
