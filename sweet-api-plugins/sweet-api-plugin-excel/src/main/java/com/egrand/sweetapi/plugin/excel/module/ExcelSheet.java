@@ -2,6 +2,7 @@ package com.egrand.sweetapi.plugin.excel.module;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.poi.excel.ExcelReader;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.context.AnalysisContext;
@@ -133,8 +134,8 @@ public class ExcelSheet {
      * 分页导出Excel
      *
      * @param fileName 文件名
-     * @param pageFun 回调函数
-     * @param dataMap 单个单元格填充对象
+     * @param pageFun  回调函数
+     * @param dataMap  单个单元格填充对象
      * @return
      * @throws IOException
      */
@@ -149,7 +150,7 @@ public class ExcelSheet {
             excelWriter = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead()).build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
-                if(dataMap != null){
+                if (dataMap != null) {
                     excelWriter.fill(dataMap, writeSheet);
                 }
                 if (CollUtil.isNotEmpty(page.getRecords())) {
@@ -172,6 +173,7 @@ public class ExcelSheet {
         excelWriter.finish();
         return this.excelModule.export(fileName, tmpFilePath);
     }
+
     /**
      * 不分页导出Excel
      *
@@ -253,12 +255,29 @@ public class ExcelSheet {
                 return rowList;
             }
         };
+        if (isExists()) {
+            EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+                    .sheet(name).doRead();
+            return;
+        }
         EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
-                .sheet(name).doRead();
+                .sheet(0).doRead();
+    }
+
+    private boolean isExists() {
+        boolean sheetExists = false;
+        try (ExcelReader excelReader = new ExcelReader(this.templateFilePath, 0)) {
+            List<String> sheetNames = excelReader.getSheetNames();
+            if (sheetNames != null && sheetNames.size() > 0) {
+                sheetExists = sheetNames.stream().anyMatch(sn -> sn == this.name);
+            }
+        }
+        return sheetExists;
     }
 
     /**
      * 将Excel识别的行列数据转换为适合插入数据库的字段和值的数据结构，如果不配置head对应列，则以列号作为key返回
+     *
      * @param fun
      */
     public void execute2(Function<List<Map<String, Object>>, Integer> fun) {
