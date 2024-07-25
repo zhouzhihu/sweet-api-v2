@@ -22,5 +22,10 @@ public class DmDialect implements Dialect {
 		return "SELECT * FROM ( SELECT TMP.*, ROWNUM ROW_ID FROM ( \n" +
 				sql + "\n ) TMP WHERE ROWNUM <= ? ) WHERE ROW_ID > ?";
 	}
+
+	@Override
+	public String escapeUnderline() {
+		return "ESCAPE '/'";
+	}
 }
 

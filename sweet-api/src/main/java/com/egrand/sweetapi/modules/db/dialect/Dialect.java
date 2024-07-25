@@ -46,6 +46,14 @@ public interface Dialect {
 	}
 
 	/**
+	 * 字段进行like模糊查询下划线不生效处理
+	 * @return
+	 */
+	default String escapeUnderline() {
+		return "";
+	}
+
+	/**
 	 * 获取分页sql
 	 *
 	 * @param sql      原始SQL

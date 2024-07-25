@@ -728,6 +728,11 @@ public class Where {
         if (append && filterNullAndBlank(value)) {
             append(namedTable.rowMapColumnMapper.apply(column));
             append(condition);
+            if (StringUtils.isNotEmpty(condition)&& condition.contains("like")
+                && value instanceof String && ((String) value).contains("_")) {
+                append(namedTable.dbModule.getDialect().escapeUnderline());
+                value = StringUtils.replace((String) value, "_", "/_");
+            }
             appendAnd();
             params.add(value);
         }

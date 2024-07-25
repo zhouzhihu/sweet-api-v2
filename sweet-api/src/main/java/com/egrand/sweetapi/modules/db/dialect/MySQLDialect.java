@@ -19,4 +19,9 @@ public class MySQLDialect implements Dialect {
 		boundSql.addParameter(limit);
 		return sql + "\n limit ?,?";
 	}
+
+	@Override
+	public String escapeUnderline() {
+		return "ESCAPE '/'";
+	}
 }
