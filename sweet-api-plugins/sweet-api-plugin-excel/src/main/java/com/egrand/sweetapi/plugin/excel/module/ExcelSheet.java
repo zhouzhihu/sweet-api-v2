@@ -6,6 +6,7 @@ import cn.hutool.poi.excel.ExcelReader;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.context.AnalysisContext;
+import com.alibaba.excel.read.metadata.holder.ReadSheetHolder;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.egrand.sweetapi.core.IPageResult;
 import com.egrand.sweetapi.core.LocalFileServiceFactory;
@@ -253,6 +254,80 @@ public class ExcelSheet {
                     rowList.add(rowMap);
                 });
                 return rowList;
+            }
+        };
+        if (isExists()) {
+            EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+                    .sheet(name).doRead();
+            return;
+        }
+        EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+                .sheet(0).doRead();
+    }
+
+    /**
+     * 导入Excel
+     *
+     * @param fun 行数据的回调函数
+     * @param validateFun 验证表头的回调函数
+     */
+    public void execute(Function<List<Map<String, Object>>, Integer> fun,
+                        Function<Map<Integer, Map<Integer, ExcelHead>>, Integer> validateFun) {
+        ExcelAnalysisEventListener listener = new ExcelAnalysisEventListener() {
+            /**
+             * 处理数据
+             * @param dataMap
+             * @return 是否成功
+             */
+            @Override
+            Integer process(List<Map<Integer, String>> dataMap) {
+                try {
+                    List<Map<String, Object>> rowList = this.getRowList(dataMap);
+                    if (null == rowList || rowList.size() == 0)
+                        return 0;
+                    return fun.apply(rowList);
+                } catch (Exception e) {
+                    log.error(e.getMessage());
+                    return 0;
+                }
+            }
+
+            /**
+             * 将Excel识别的行列数据转换为适合插入数据库的字段和值的数据结构
+             * @param dataList
+             * @return
+             */
+            public List<Map<String, Object>> getRowList(List<Map<Integer, String>> dataList) {
+                if (null == dataList || dataList.size() == 0)
+                    return null;
+                setTplHeadFieldFromHead();
+                List<Map<String, Object>> rowList = new ArrayList<>();
+                dataList.forEach(dataMap -> {
+                    // 构建行数据
+                    Map<String, Object> rowMap = new HashMap<>();
+                    dataMap.keySet().forEach(colNo -> {
+                        // 构建列数据
+                        // TODO 这里可以扩展一些在Excel模板中没有的，但是必须的数据。例如：创建人信息、UNID等，也可以考虑用方法扩展数据
+                        // TODO 这里可以考虑字段类型转换
+                        ExcelHead excelHead = getExcelHeadFromTplHead(colNo);
+                        if (null != excelHead) {
+                            rowMap.put(excelHead.getField(), dataMap.get(colNo));
+                        }
+                    });
+                    rowList.add(rowMap);
+                });
+                return rowList;
+            }
+
+            @Override
+            public boolean hasNext(AnalysisContext context) {
+                ReadSheetHolder readSheetHolder = ((ReadSheetHolder) context.currentReadHolder());
+                Integer rowIndex = readSheetHolder.getRowIndex();
+                if (headRowNumber > 0 && rowIndex > headRowNumber - 1) {
+                    Integer result = validateFun.apply(getHeadMap());
+                    return result > 0;
+                }
+                return super.hasNext(context);
             }
         };
         if (isExists()) {
