@@ -40,7 +40,7 @@ public class PdfboxUtil {
         String[] urls = new String[pageCount];
         for (int i = 0; i < pageCount; i++) {
             // 设置图片转换的分辨率
-            BufferedImage image = renderer.renderImage(i, 1.5f);
+            BufferedImage image = renderer.renderImage(i);
             // 文件保存的路径
             urls[i] = String.format("%s-%s.png", fileName, (i + 1));
             ImageIO.write(image, "PNG", new File(directoryPath + File.separator + urls[i]));
