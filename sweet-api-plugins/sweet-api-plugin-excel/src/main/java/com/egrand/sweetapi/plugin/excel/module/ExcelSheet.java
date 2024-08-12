@@ -323,7 +323,7 @@ public class ExcelSheet {
             public boolean hasNext(AnalysisContext context) {
                 ReadSheetHolder readSheetHolder = ((ReadSheetHolder) context.currentReadHolder());
                 Integer rowIndex = readSheetHolder.getRowIndex();
-                if (headRowNumber > 0 && rowIndex > headRowNumber - 1) {
+                if (headRowNumber > 0 && rowIndex >= headRowNumber - 1) {
                     Integer result = validateFun.apply(getHeadMap());
                     return result > 0;
                 }
