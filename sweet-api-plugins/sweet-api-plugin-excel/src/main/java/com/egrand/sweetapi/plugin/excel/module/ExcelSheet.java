@@ -1,6 +1,7 @@
 package com.egrand.sweetapi.plugin.excel.module;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import com.alibaba.excel.EasyExcel;
@@ -113,6 +114,9 @@ public class ExcelSheet {
                     excelWriter.fill(page.getRecords(), writeSheet);
                 } else {
                     excelWriter.fill(new ArrayList<>(), writeSheet);
+                }
+                if (MapUtil.isNotEmpty(page.getExtra())) {
+                    excelWriter.fill(page.getExtra(), writeSheet);
                 }
             });
         } else {
