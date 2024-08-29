@@ -1,6 +1,7 @@
 package com.egrand.sweetapi.core;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 分页接口
@@ -49,4 +50,10 @@ public interface IPageResult<T> {
      * @return
      */
     String getDescs();
+
+    /**
+     * 额外数据
+     * @return
+     */
+    Map<String, Object> getExtra();
 }
