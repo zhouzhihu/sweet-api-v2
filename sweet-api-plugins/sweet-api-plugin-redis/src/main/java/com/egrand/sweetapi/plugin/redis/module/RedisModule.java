@@ -6,6 +6,9 @@ import com.egrand.sweetapi.core.TenantService;
 import com.egrand.sweetapi.starter.redis.core.toolkit.DynamicRedisContextHolder;
 import org.springframework.data.redis.core.RedisTemplate;
 
+import java.util.ArrayList;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 public class RedisModule implements ModuleService {
@@ -32,8 +35,29 @@ public class RedisModule implements ModuleService {
         });
     }
 
+    public Boolean set(Object key, Object value, long timeout, TimeUnit unit) {
+        return this.execute(() -> {
+            redisTemplate.opsForValue().set(key, value, timeout, unit);
+            return true;
+        });
+    }
+
     public Object get(Object key) {
         return this.execute(() -> redisTemplate.opsForValue().get(key));
+    }
+
+    public Boolean deleteCache(String key) {
+        return this.execute(() -> redisTemplate.delete(key));
+    }
+
+    public Long deleteCacheByRegion(String region) {
+        return this.execute(() -> {
+            Set<String> keys = redisTemplate.keys(region + ":*");
+            if (keys != null && !keys.isEmpty()) {
+                return redisTemplate.delete(new ArrayList<>(keys));
+            }
+            return 0L;
+        });
     }
 
     public <T> T execute(Supplier<T> supplier) {
