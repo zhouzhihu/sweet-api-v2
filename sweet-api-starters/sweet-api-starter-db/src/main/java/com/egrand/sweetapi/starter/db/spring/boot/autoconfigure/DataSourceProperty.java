@@ -3,6 +3,7 @@ package com.egrand.sweetapi.starter.db.spring.boot.autoconfigure;
 import com.egrand.sweetapi.starter.db.spring.boot.autoconfigure.druid.DruidConfig;
 import com.egrand.sweetapi.starter.db.spring.boot.autoconfigure.hikari.HikariCpConfig;
 import com.egrand.sweetapi.starter.db.toolkit.CryptoUtils;
+import com.egrand.sweetapi.starter.db.toolkit.SM4Util;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +27,7 @@ public class DataSourceProperty {
      * 加密正则
      */
     private static final Pattern ENC_PATTERN = Pattern.compile("^ENC\\((.*)\\)$");
+    private static final Pattern SM4_PATTERN = Pattern.compile("^SM4\\((.*)\\)$");
 
     /**
      * 连接池名称(只是一个名称标识)</br> 默认是配置文件上的名称
@@ -87,6 +89,11 @@ public class DataSourceProperty {
      */
     private String publicKey;
 
+    /**
+     * 32位16进制密钥(如果未设置默认使用全局的)
+     */
+    private String smSecretKey;
+
     public String getUrl() {
         return decrypt(url);
     }
@@ -108,6 +115,14 @@ public class DataSourceProperty {
             if (matcher.find()) {
                 try {
                     return CryptoUtils.decrypt(publicKey, matcher.group(1));
+                } catch (Exception e) {
+                    log.error("DynamicDataSourceProperties.decrypt error ", e);
+                }
+            }
+            matcher = SM4_PATTERN.matcher(cipherText);
+            if (matcher.find()) {
+                try {
+                    return SM4Util.decryptEcb(smSecretKey, matcher.group(1));
                 } catch (Exception e) {
                     log.error("DynamicDataSourceProperties.decrypt error ", e);
                 }

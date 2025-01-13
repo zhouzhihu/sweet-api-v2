@@ -125,6 +125,9 @@ public class DataSourceCreator {
         if (StringUtils.isEmpty(dataSourceProperty.getPublicKey())) {
             dataSourceProperty.setPublicKey(properties.getPublicKey());
         }
+        if (StringUtils.isEmpty(dataSourceProperty.getSmSecretKey())) {
+            dataSourceProperty.setSmSecretKey(properties.getSmSecretKey());
+        }
         return basicDataSourceCreator.createDataSource(dataSourceProperty);
     }
 
@@ -148,6 +151,9 @@ public class DataSourceCreator {
         if (StringUtils.isEmpty(dataSourceProperty.getPublicKey())) {
             dataSourceProperty.setPublicKey(properties.getPublicKey());
         }
+        if (StringUtils.isEmpty(dataSourceProperty.getSmSecretKey())) {
+            dataSourceProperty.setSmSecretKey(properties.getSmSecretKey());
+        }
         return druidDataSourceCreator.createDataSource(dataSourceProperty);
     }
 
@@ -161,6 +167,9 @@ public class DataSourceCreator {
     public DataSource createHikariDataSource(DataSourceProperty dataSourceProperty) {
         if (StringUtils.isEmpty(dataSourceProperty.getPublicKey())) {
             dataSourceProperty.setPublicKey(properties.getPublicKey());
+        }
+        if (StringUtils.isEmpty(dataSourceProperty.getSmSecretKey())) {
+            dataSourceProperty.setSmSecretKey(properties.getSmSecretKey());
         }
         return hikariDataSourceCreator.createDataSource(dataSourceProperty);
     }

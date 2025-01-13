@@ -5,6 +5,7 @@ import com.egrand.sweetapi.starter.db.spring.boot.autoconfigure.hikari.HikariCpC
 import com.egrand.sweetapi.starter.db.strategy.DynamicDataSourceStrategy;
 import com.egrand.sweetapi.starter.db.strategy.LoadBalanceDynamicDataSourceStrategy;
 import com.egrand.sweetapi.starter.db.toolkit.CryptoUtils;
+import com.egrand.sweetapi.starter.db.toolkit.SM4Util;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -67,4 +68,9 @@ public class DynamicDataSourceProperties {
      * 全局默认publicKey
      */
     private String publicKey = CryptoUtils.DEFAULT_PUBLIC_KEY_STRING;
+
+    /**
+     * 32位16进制密钥(如果未设置默认使用全局的)
+     */
+    private String smSecretKey = SM4Util.DEFAULT_SM_SECRET_KEY_STRING;
 }
