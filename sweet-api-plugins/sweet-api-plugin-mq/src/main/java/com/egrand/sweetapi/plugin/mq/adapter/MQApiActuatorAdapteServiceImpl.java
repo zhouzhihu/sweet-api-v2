@@ -57,11 +57,11 @@ public class MQApiActuatorAdapteServiceImpl implements ApiActuatorAdapteService 
                 try {
                     initTenant(header);
                     Object result = apiActuatorService.execute(mqApiActuatorDTO.getApiId(), initContext(header, message));
-                    log.info("【{}】MQ 执行结果: {}", mqApiActuatorDTO.getQueueName(), result.toString());
+                    log.info("【{}】MQ 执行结果: {}", mqApiActuatorDTO.getQueueName(), null != result ? result.toString() : null);
                     if (null != result && result.getClass().isAssignableFrom(Boolean.class)) {
                         return (boolean) result;
                     }
-                    return false;
+                    return true;
                 } catch (ScriptException e) {
                     log.error(e.getMessage());
                     return false;
@@ -75,11 +75,11 @@ public class MQApiActuatorAdapteServiceImpl implements ApiActuatorAdapteService 
                 try {
                     initTenant(header);
                     Object result = apiActuatorService.execute(mqApiActuatorDTO.getApiId(), initContext(header, message));
-                    log.info("【{}】MQ 执行结果: {}", mqApiActuatorDTO.getQueueName(), result.toString());
+                    log.info("【{}】MQ 执行结果: {}", mqApiActuatorDTO.getQueueName(), null != result ? result.toString() : null);
                     if (null != result && result.getClass().isAssignableFrom(Boolean.class)) {
                         return (boolean) result;
                     }
-                    return false;
+                    return true;
                 } catch (ScriptException e) {
                     log.error(e.getMessage());
                     return false;
