@@ -291,7 +291,7 @@ public class MQUtils {
                                 // 消息处理失败，重新投递消息(不阻塞下一个消息的处理)
                                 channel.basicAck(deliveryTag, false);
                                 channel.basicPublish("", queueName, properties, body);
-                                log.info("消息消费失败，等待自动超时后处理");
+                                log.info("【{}】消息消费失败，等待自动超时后处理", queueName);
                             }
                         }
                     } catch (RejectedExecutionException e) {
@@ -303,8 +303,16 @@ public class MQUtils {
                             channel.basicAck(envelope.getDeliveryTag(), false);
                             channel.basicPublish("", queueName, properties, body);
                         }
-                        log.info("Mq delay message handle queue full");
+                        log.info("【{}】Mq delay message handle queue full", queueName);
                     } catch (Exception e) {
+                        if (!isAutoAck) {
+                            // 只有没有开启ack时，才能重新入队列(阻塞下一个消息的处理)
+                            // channel.basicReject(envelope.getDeliveryTag(), true);
+
+                            // 只有没有开启ack时，重新投递消息(不阻塞下一个消息的处理)
+                            channel.basicAck(envelope.getDeliveryTag(), false);
+                            channel.basicPublish("", queueName, properties, body);
+                        }
                         log.error("mq consumer message error", e);
                     }
                 }
@@ -357,7 +365,7 @@ public class MQUtils {
                             } else {
                                 // 消息处理失败，进行处理失败后的流程
                                 channel.basicReject(deliveryTag, true);
-                                log.info("消息消费失败，等待自动超时后处理");
+                                log.info("【{}】消息消费失败，等待自动超时后处理", queueName);
                             }
                         }
                     } catch (RejectedExecutionException e) {
@@ -365,8 +373,12 @@ public class MQUtils {
                             // 只有没有开启ack时，才能重新入队列
                             channel.basicReject(envelope.getDeliveryTag(), true);
                         }
-                        log.info("Mq delay message handle queue full");
+                        log.info("【{}】Mq delay message handle queue full", queueName);
                     } catch (Exception e) {
+                        if (!isAutoAck) {
+                            // 只有没有开启ack时，才能重新入队列
+                            channel.basicReject(envelope.getDeliveryTag(), true);
+                        }
                         log.error("mq consumer message error", e);
                     }
                 }
