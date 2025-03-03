@@ -351,6 +351,21 @@ public class WordModule implements ModuleService {
     }
 
     /**
+     * 折线图表策略，渲染折线图表数据，按顺序绑定
+     *
+     * @param tagNames 标签名称
+     * @return
+     */
+    public WordModule bindLineChartRenderPolicy(String... tagNames) {
+        if (tagNames != null) {
+            for (int i = 0; i < tagNames.length; i++) {
+                this.configureBuilder.bind(tagNames[i], new LineChartRenderPolicy(i));
+            }
+        }
+        return this;
+    }
+
+    /**
      * 使用SpringEL表达式
      * @return
      */
