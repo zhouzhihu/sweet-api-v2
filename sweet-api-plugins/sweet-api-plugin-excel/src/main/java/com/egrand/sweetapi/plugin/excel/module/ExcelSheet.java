@@ -9,6 +9,7 @@ import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.read.metadata.holder.ReadSheetHolder;
 import com.alibaba.excel.write.metadata.WriteSheet;
+import com.alibaba.excel.write.metadata.fill.FillConfig;
 import com.egrand.sweetapi.core.IPageResult;
 import com.egrand.sweetapi.core.LocalFileServiceFactory;
 import lombok.extern.slf4j.Slf4j;
@@ -180,7 +181,7 @@ public class ExcelSheet {
     }
 
     /**
-     * 不分页导出Excel
+     * 不分页导出Excel(填充列表)
      *
      * @param fileName 文件名
      * @return
@@ -203,6 +204,39 @@ public class ExcelSheet {
             excelWriter.fill(dataList, writeSheet);
         } else {
             excelWriter.fill(new ArrayList<>(), writeSheet);
+        }
+        excelWriter.finish();
+        return this.excelModule.export(fileName, tmpFilePath);
+    }
+
+    /**
+     * 不分页导出Excel(复杂的填充)
+     *
+     * @param fileName 文件名
+     * @return
+     * @throws IOException
+     */
+    public ResponseEntity<?> executeFill(String fileName, List<Map<String, Object>> dataList, Map<String, Object> map) throws IOException {
+        if (StrUtil.isEmpty(fileName))
+            fileName = "noName" + System.currentTimeMillis() + ".xlsx";
+        else
+            fileName = fileName + ".xlsx";
+        String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        ExcelWriter excelWriter;
+        if (StrUtil.isNotEmpty(this.templateFilePath)) {
+            excelWriter = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead()).build();
+        } else {
+            excelWriter = EasyExcel.write(tmpFilePath).head(this.getHead()).build();
+        }
+        WriteSheet writeSheet = EasyExcel.writerSheet().build();
+        FillConfig fillConfig = FillConfig.builder().forceNewRow(Boolean.TRUE).build();
+        if (CollUtil.isNotEmpty(dataList)) {
+            excelWriter.fill(dataList, fillConfig, writeSheet);
+        } else {
+            excelWriter.fill(new ArrayList<>(), fillConfig, writeSheet);
+        }
+        if (map != null && !map.isEmpty()) {
+            excelWriter.fill(map, writeSheet);
         }
         excelWriter.finish();
         return this.excelModule.export(fileName, tmpFilePath);
