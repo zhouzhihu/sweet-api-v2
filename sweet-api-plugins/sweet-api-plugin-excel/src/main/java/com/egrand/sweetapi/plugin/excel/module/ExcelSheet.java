@@ -8,6 +8,8 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.read.metadata.holder.ReadSheetHolder;
+import com.alibaba.excel.write.builder.ExcelWriterBuilder;
+import com.alibaba.excel.write.merge.OnceAbsoluteMergeStrategy;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.alibaba.excel.write.metadata.fill.FillConfig;
 import com.egrand.sweetapi.core.IPageResult;
@@ -50,6 +52,11 @@ public class ExcelSheet {
      * Excel 模板头
      */
     private LinkedList<ExcelHead> tplHeadList = new LinkedList<>();
+
+    /**
+     * Excel 合并单元格
+     */
+    private LinkedList<ExcelMergeCell> mergeCellList = new LinkedList<>();
 
     /**
      * Excel数据(key:行号;value:列(列号，列值))
@@ -193,12 +200,22 @@ public class ExcelSheet {
         else
             fileName = fileName + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        ExcelWriterBuilder excelWriterBuilder;
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriter = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead()).build();
+            excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
         } else {
-            excelWriter = EasyExcel.write(tmpFilePath).head(this.getHead()).build();
+            excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
         }
+        for (ExcelMergeCell mergeCell : this.mergeCellList) {
+            excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
+                    mergeCell.getFirstRowIndex(),
+                    mergeCell.getLastRowIndex(),
+                    mergeCell.getFirstColumnIndex(),
+                    mergeCell.getLastColumnIndex()
+            ));
+        }
+        excelWriter = excelWriterBuilder.build();
         WriteSheet writeSheet = EasyExcel.writerSheet().build();
         if (CollUtil.isNotEmpty(dataList)) {
             excelWriter.fill(dataList, writeSheet);
@@ -222,12 +239,22 @@ public class ExcelSheet {
         else
             fileName = fileName + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        ExcelWriterBuilder excelWriterBuilder;
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriter = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead()).build();
+            excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
         } else {
-            excelWriter = EasyExcel.write(tmpFilePath).head(this.getHead()).build();
+            excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
         }
+        for (ExcelMergeCell mergeCell : this.mergeCellList) {
+            excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
+                    mergeCell.getFirstRowIndex(),
+                    mergeCell.getLastRowIndex(),
+                    mergeCell.getFirstColumnIndex(),
+                    mergeCell.getLastColumnIndex()
+            ));
+        }
+        excelWriter = excelWriterBuilder.build();
         WriteSheet writeSheet = EasyExcel.writerSheet().build();
         FillConfig fillConfig = FillConfig.builder().forceNewRow(Boolean.TRUE).build();
         if (CollUtil.isNotEmpty(dataList)) {
@@ -501,6 +528,15 @@ public class ExcelSheet {
     }
 
     /**
+     * 获取单元格合并信息
+     *
+     * @return
+     */
+    public LinkedList<ExcelMergeCell> getMergeCellList() {
+        return mergeCellList;
+    }
+
+    /**
      * 设置Sheet名称
      *
      * @param name 名称
@@ -622,6 +658,46 @@ public class ExcelSheet {
         for (int i = 0; i < rows.size(); i++) {
             int j = i;
             row(j++, rows.get(i));
+        }
+        return this;
+    }
+
+    /**
+     * 增加合并单元格信息
+     * @param firstRow 第一行索引值
+     * @param lastRow 最后一行索引值
+     * @param firstCol 第一列索引值
+     * @param lastCol 最后一列索引值
+     * @return
+     */
+    public ExcelSheet merge(int firstRow, int lastRow, int firstCol, int lastCol) {
+        ExcelMergeCell mergeCell = ExcelMergeCell.builder()
+                .firstRowIndex(firstRow)
+                .lastRowIndex(lastRow)
+                .firstColumnIndex(firstCol)
+                .lastColumnIndex(lastCol)
+                .build();
+        this.mergeCellList.add(mergeCell);
+        return this;
+    }
+
+    /**
+     * 增加合并单元格信息
+     *
+     * @param mergeList 批量合并单元格信息
+     * @return
+     */
+    public ExcelSheet merge(List<Map<String, Integer>> mergeList) {
+        if (null == mergeList || mergeList.isEmpty())
+            return this;
+        for (Map<String, Integer> mergeCell : mergeList) {
+            ExcelMergeCell excelMergeCell = ExcelMergeCell.builder()
+                    .firstRowIndex(mergeCell.get("firstRow"))
+                    .lastRowIndex(mergeCell.get("lastRow"))
+                    .firstColumnIndex(mergeCell.get("firstCol"))
+                    .lastColumnIndex(mergeCell.get("lastCol"))
+                    .build();
+            this.mergeCellList.add(excelMergeCell);
         }
         return this;
     }
