@@ -92,11 +92,27 @@ public class ExcelSheet {
         else
             fileName = fileName + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        ExcelWriterBuilder excelWriterBuilder;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            EasyExcelConfig.getExcelWriterBuilder(tmpFilePath, this.templateFilePath).sheet(this.name).doWrite(this.getDataList());
+//            EasyExcelConfig.getExcelWriterBuilder(tmpFilePath, this.templateFilePath).sheet(this.name).doWrite(this.getDataList());
+            excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
         } else {
-            EasyExcelConfig.getExcelWriterBuilder(tmpFilePath).head(this.getHead()).sheet(this.name).doWrite(this.getDataList());
+//            EasyExcelConfig.getExcelWriterBuilder(tmpFilePath).head(this.getHead()).sheet(this.name).doWrite(this.getDataList());
+            excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
         }
+        for (ExcelMergeCell mergeCell : this.mergeCellList) {
+            excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
+                    mergeCell.getFirstRowIndex(),
+                    mergeCell.getLastRowIndex(),
+                    mergeCell.getFirstColumnIndex(),
+                    mergeCell.getLastColumnIndex()
+            ));
+        }
+        ExcelWriter excelWriter = excelWriterBuilder.build();
+        WriteSheet writeSheet = EasyExcel.writerSheet().build();
+        writeSheet.setSheetName(this.name);
+        excelWriter.write(this.getDataList(), writeSheet);
+        excelWriter.finish();
         return this.excelModule.export(fileName, tmpFilePath);
     }
 
@@ -115,7 +131,16 @@ public class ExcelSheet {
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriter = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead()).build();
+            ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
+            for (ExcelMergeCell mergeCell : this.mergeCellList) {
+                excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
+                        mergeCell.getFirstRowIndex(),
+                        mergeCell.getLastRowIndex(),
+                        mergeCell.getFirstColumnIndex(),
+                        mergeCell.getLastColumnIndex()
+                ));
+            }
+            excelWriter = excelWriterBuilder.build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
                 if (CollUtil.isNotEmpty(page.getRecords())) {
@@ -128,7 +153,16 @@ public class ExcelSheet {
                 }
             });
         } else {
-            excelWriter = EasyExcel.write(tmpFilePath).head(this.getHead()).build();
+            ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+            for (ExcelMergeCell mergeCell : this.mergeCellList) {
+                excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
+                        mergeCell.getFirstRowIndex(),
+                        mergeCell.getLastRowIndex(),
+                        mergeCell.getFirstColumnIndex(),
+                        mergeCell.getLastColumnIndex()
+                ));
+            }
+            excelWriter = excelWriterBuilder.build();
             pageFun.apply(page -> {
                 WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
                 writeSheet.setSheetNo((int) (page.getPage() * page.getLimit() / EXCEL_SHEET_ROW_MAX_SIZE + 1));
@@ -160,7 +194,16 @@ public class ExcelSheet {
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriter = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead()).build();
+            ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
+            for (ExcelMergeCell mergeCell : this.mergeCellList) {
+                excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
+                        mergeCell.getFirstRowIndex(),
+                        mergeCell.getLastRowIndex(),
+                        mergeCell.getFirstColumnIndex(),
+                        mergeCell.getLastColumnIndex()
+                ));
+            }
+            excelWriter = excelWriterBuilder.build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
                 if (dataMap != null) {
@@ -173,7 +216,16 @@ public class ExcelSheet {
                 }
             });
         } else {
-            excelWriter = EasyExcel.write(tmpFilePath).head(this.getHead()).build();
+            ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+            for (ExcelMergeCell mergeCell : this.mergeCellList) {
+                excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
+                        mergeCell.getFirstRowIndex(),
+                        mergeCell.getLastRowIndex(),
+                        mergeCell.getFirstColumnIndex(),
+                        mergeCell.getLastColumnIndex()
+                ));
+            }
+            excelWriter = excelWriterBuilder.build();
             pageFun.apply(page -> {
                 WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
                 writeSheet.setSheetNo((int) (page.getPage() * page.getLimit() / EXCEL_SHEET_ROW_MAX_SIZE + 1));
@@ -409,7 +461,7 @@ public class ExcelSheet {
         try (ExcelReader excelReader = new ExcelReader(this.templateFilePath, 0)) {
             List<String> sheetNames = excelReader.getSheetNames();
             if (sheetNames != null && sheetNames.size() > 0) {
-                sheetExists = sheetNames.stream().anyMatch(sn -> sn == this.name);
+                sheetExists = sheetNames.stream().anyMatch(sn -> Objects.equals(sn, this.name));
             }
         }
         return sheetExists;
@@ -744,7 +796,7 @@ public class ExcelSheet {
         if (null != headList && headList.size() != 0) {
             for (ExcelHead excelHead : headList) {
                 List<String> col = new ArrayList<>();
-                col.add(excelHead.getValue());
+                Collections.addAll(col, excelHead.getValue().split(","));
                 head.add(col);
             }
         }
