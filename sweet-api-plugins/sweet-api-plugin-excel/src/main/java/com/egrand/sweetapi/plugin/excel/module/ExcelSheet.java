@@ -108,6 +108,7 @@ public class ExcelSheet {
                     mergeCell.getLastColumnIndex()
             ));
         }
+        excelWriterBuilder.registerWriteHandler(new ImageWriteHandler());
         ExcelWriter excelWriter = excelWriterBuilder.build();
         WriteSheet writeSheet = EasyExcel.writerSheet().build();
         writeSheet.setSheetName(this.name);
@@ -140,6 +141,7 @@ public class ExcelSheet {
                         mergeCell.getLastColumnIndex()
                 ));
             }
+            excelWriterBuilder.registerWriteHandler(new ImageWriteHandler());
             excelWriter = excelWriterBuilder.build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
@@ -162,6 +164,7 @@ public class ExcelSheet {
                         mergeCell.getLastColumnIndex()
                 ));
             }
+            excelWriterBuilder.registerWriteHandler(new ImageWriteHandler());
             excelWriter = excelWriterBuilder.build();
             pageFun.apply(page -> {
                 WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
