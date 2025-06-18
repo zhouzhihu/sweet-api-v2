@@ -12,9 +12,16 @@ import com.alibaba.excel.write.builder.ExcelWriterBuilder;
 import com.alibaba.excel.write.merge.OnceAbsoluteMergeStrategy;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.alibaba.excel.write.metadata.fill.FillConfig;
+import com.alibaba.excel.write.metadata.style.WriteCellStyle;
+import com.alibaba.excel.write.metadata.style.WriteFont;
+import com.alibaba.excel.write.style.HorizontalCellStyleStrategy;
 import com.egrand.sweetapi.core.IPageResult;
 import com.egrand.sweetapi.core.LocalFileServiceFactory;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.IndexedColors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -69,6 +76,11 @@ public class ExcelSheet {
     private final LocalFileServiceFactory localFileServiceFactory;
 
     /**
+     * 列宽
+     */
+    private List<Integer> columnWidthList = new LinkedList<>();
+
+    /**
      * 模板文件路径
      */
     private String templateFilePath = "";
@@ -99,6 +111,37 @@ public class ExcelSheet {
         } else {
 //            EasyExcelConfig.getExcelWriterBuilder(tmpFilePath).head(this.getHead()).sheet(this.name).doWrite(this.getDataList());
             excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+            // 创建标题样式
+            WriteCellStyle headCellStyle = new WriteCellStyle();
+            headCellStyle.setFillPatternType(FillPatternType.NO_FILL); // 透明背景
+
+            WriteFont headFont = new WriteFont();
+            headFont.setFontName("宋体");
+            headFont.setFontHeightInPoints((short) 12);
+            headFont.setBold(true);
+            headCellStyle.setWriteFont(headFont);
+
+            // 创建内容样式
+            WriteCellStyle contentCellStyle = new WriteCellStyle();
+            contentCellStyle.setHorizontalAlignment(HorizontalAlignment.CENTER);
+            // 设置内容区边框样式
+            contentCellStyle.setBorderLeft(BorderStyle.THIN);
+            contentCellStyle.setBorderRight(BorderStyle.THIN);
+            contentCellStyle.setBorderTop(BorderStyle.THIN);
+            contentCellStyle.setBorderBottom(BorderStyle.THIN);
+            contentCellStyle.setLeftBorderColor(IndexedColors.BLACK.getIndex());
+            contentCellStyle.setRightBorderColor(IndexedColors.BLACK.getIndex());
+            contentCellStyle.setTopBorderColor(IndexedColors.BLACK.getIndex());
+            contentCellStyle.setBottomBorderColor(IndexedColors.BLACK.getIndex());
+
+            // 应用样式策略
+            HorizontalCellStyleStrategy styleStrategy =
+                    new HorizontalCellStyleStrategy(headCellStyle, contentCellStyle);
+            excelWriterBuilder.registerWriteHandler(styleStrategy);
+            if(!columnWidthList.isEmpty()) {
+                // 设置单元格宽度
+                excelWriterBuilder.registerWriteHandler(new FixedColumnWidthHandler(columnWidthList));
+            }
         }
         for (ExcelMergeCell mergeCell : this.mergeCellList) {
             excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
@@ -633,6 +676,16 @@ public class ExcelSheet {
                 .stream()
                 .filter(it -> it.getValue() != null)
                 .forEach(entry -> head(entry.getKey(), entry.getValue()));
+        return this;
+    }
+
+    /**
+     * 设置列宽
+     * @param columnWidths
+     * @return
+     */
+    public ExcelSheet columnWidth(List<Integer> columnWidths){
+        this.columnWidthList = columnWidths;
         return this;
     }
 
