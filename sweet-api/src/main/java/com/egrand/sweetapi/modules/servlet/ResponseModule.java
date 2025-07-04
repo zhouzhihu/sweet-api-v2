@@ -268,6 +268,25 @@ public class ResponseModule implements ModuleService {
 	}
 
 	/**
+	 * 输出HTML
+	 *
+	 * @param html HTML内容
+	 */
+	public ResponseEntity html(String html) {
+		return html(html, "UTF-8");
+	}
+
+	/**
+	 * 输出HTML
+	 *
+	 * @param html HTML内容
+	 * @param charset 字符集，如UTF-8,GBK等
+	 */
+	public ResponseEntity html(String html, String charset) {
+		return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML_VALUE + ";charset=" + charset).body(html);
+	}
+
+	/**
 	 * 重定向
 	 *
 	 * @param url 目标网址
