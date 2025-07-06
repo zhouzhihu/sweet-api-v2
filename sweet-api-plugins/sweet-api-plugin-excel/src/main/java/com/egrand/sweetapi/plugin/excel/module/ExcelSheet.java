@@ -8,25 +8,41 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.read.metadata.holder.ReadSheetHolder;
+import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.excel.write.builder.ExcelWriterBuilder;
+import com.alibaba.excel.write.handler.AbstractSheetWriteHandler;
+import com.alibaba.excel.write.handler.WriteHandler;
 import com.alibaba.excel.write.merge.OnceAbsoluteMergeStrategy;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.alibaba.excel.write.metadata.fill.FillConfig;
+import com.alibaba.excel.write.metadata.holder.WriteSheetHolder;
+import com.alibaba.excel.write.metadata.holder.WriteWorkbookHolder;
 import com.alibaba.excel.write.metadata.style.WriteCellStyle;
 import com.alibaba.excel.write.metadata.style.WriteFont;
 import com.alibaba.excel.write.style.HorizontalCellStyleStrategy;
+import com.alibaba.excel.write.style.row.SimpleRowHeightStyleStrategy;
 import com.egrand.sweetapi.core.IPageResult;
 import com.egrand.sweetapi.core.LocalFileServiceFactory;
+import com.egrand.sweetapi.plugin.excel.style.ColumnWidthStyleStrategy;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
+import org.apache.poi.ss.util.PaneInformation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -53,17 +69,33 @@ public class ExcelSheet {
     /**
      * Excel头
      */
-    private LinkedList<ExcelHead> headList = new LinkedList<>();
+    private final LinkedList<ExcelHead> headList = new LinkedList<>();
 
     /**
      * Excel 模板头
      */
-    private LinkedList<ExcelHead> tplHeadList = new LinkedList<>();
+    private final LinkedList<ExcelHead> tplHeadList = new LinkedList<>();
 
     /**
      * Excel 合并单元格
      */
-    private LinkedList<ExcelMergeCell> mergeCellList = new LinkedList<>();
+    private final LinkedList<ExcelMergeCell> mergeCellList = new LinkedList<>();
+
+    /**
+     * Excel 冻结单元格
+     */
+    private PaneInformation paneInfo;
+
+    /**
+     * Excel 内容水平对齐方式(0: GENERAL, 1: LEFT, 2: CENTER, 3: RIGHT, 4: FILL, 5: JUSTIFY, 6: CENTER_CONTINUOUS, 7: DISTRIBUTED)
+     * @see HorizontalAlignment#GENERAL
+     */
+    private Integer contentHorizontalAlignment = 1;
+
+    /**
+     * Excel 自定义写处理器
+     */
+    private final LinkedList<WriteHandler> customWriteHandlerList = new LinkedList<>();
 
     /**
      * Excel数据(key:行号;value:列(列号，列值))
@@ -92,6 +124,32 @@ public class ExcelSheet {
     }
 
     /**
+     * 生成模板文件
+     * @param filePath 存储文件路径
+     * @param data 行模板数据
+     */
+    public void generateTemplate(String filePath, List<List<String>> data) {
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(filePath)
+                .excelType(ExcelTypeEnum.XLSX)
+                .autoCloseStream(true)
+                .head(this.getHead());
+        this.registerWriteHandler(excelWriterBuilder);
+        excelWriterBuilder.sheet(this.name).doWrite(data);
+    }
+
+    /**
+     * 导出模板文件
+     * @param fileName 文件名
+     * @param data 行模板数据
+     */
+    public ResponseEntity<?> executeTemplate(String fileName, List<List<String>> data) throws IOException {
+        fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
+        String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        this.generateTemplate(tmpFilePath, data);
+        return this.excelModule.export(fileName, tmpFilePath);
+    }
+
+    /**
      * 导出Excel
      *
      * @param fileName 文件名
@@ -104,54 +162,17 @@ public class ExcelSheet {
         else
             fileName = fileName + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
-        ExcelWriterBuilder excelWriterBuilder;
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-//            EasyExcelConfig.getExcelWriterBuilder(tmpFilePath, this.templateFilePath).sheet(this.name).doWrite(this.getDataList());
-            excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
+            excelWriterBuilder.withTemplate(this.templateFilePath);
         } else {
-//            EasyExcelConfig.getExcelWriterBuilder(tmpFilePath).head(this.getHead()).sheet(this.name).doWrite(this.getDataList());
-            excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
-            // 创建标题样式
-            WriteCellStyle headCellStyle = new WriteCellStyle();
-            headCellStyle.setFillPatternType(FillPatternType.NO_FILL); // 透明背景
-
-            WriteFont headFont = new WriteFont();
-            headFont.setFontName("宋体");
-            headFont.setFontHeightInPoints((short) 12);
-            headFont.setBold(true);
-            headCellStyle.setWriteFont(headFont);
-
-            // 创建内容样式
-            WriteCellStyle contentCellStyle = new WriteCellStyle();
-            contentCellStyle.setHorizontalAlignment(HorizontalAlignment.CENTER);
-            // 设置内容区边框样式
-            contentCellStyle.setBorderLeft(BorderStyle.THIN);
-            contentCellStyle.setBorderRight(BorderStyle.THIN);
-            contentCellStyle.setBorderTop(BorderStyle.THIN);
-            contentCellStyle.setBorderBottom(BorderStyle.THIN);
-            contentCellStyle.setLeftBorderColor(IndexedColors.BLACK.getIndex());
-            contentCellStyle.setRightBorderColor(IndexedColors.BLACK.getIndex());
-            contentCellStyle.setTopBorderColor(IndexedColors.BLACK.getIndex());
-            contentCellStyle.setBottomBorderColor(IndexedColors.BLACK.getIndex());
-
-            // 应用样式策略
-            HorizontalCellStyleStrategy styleStrategy =
-                    new HorizontalCellStyleStrategy(headCellStyle, contentCellStyle);
-            excelWriterBuilder.registerWriteHandler(styleStrategy);
+            // Deprecated: 列宽不建议使用这种方式，请使用自定义列宽策略ColumnWidthStyleStrategy
             if(!columnWidthList.isEmpty()) {
                 // 设置单元格宽度
                 excelWriterBuilder.registerWriteHandler(new FixedColumnWidthHandler(columnWidthList));
             }
         }
-        for (ExcelMergeCell mergeCell : this.mergeCellList) {
-            excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
-                    mergeCell.getFirstRowIndex(),
-                    mergeCell.getLastRowIndex(),
-                    mergeCell.getFirstColumnIndex(),
-                    mergeCell.getLastColumnIndex()
-            ));
-        }
-        excelWriterBuilder.registerWriteHandler(new ImageWriteHandler());
+        this.registerWriteHandler(excelWriterBuilder);
         ExcelWriter excelWriter = excelWriterBuilder.build();
         WriteSheet writeSheet = EasyExcel.writerSheet().build();
         writeSheet.setSheetName(this.name);
@@ -173,18 +194,11 @@ public class ExcelSheet {
         else
             fileName = fileName + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+        this.registerWriteHandler(excelWriterBuilder);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
-            for (ExcelMergeCell mergeCell : this.mergeCellList) {
-                excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
-                        mergeCell.getFirstRowIndex(),
-                        mergeCell.getLastRowIndex(),
-                        mergeCell.getFirstColumnIndex(),
-                        mergeCell.getLastColumnIndex()
-                ));
-            }
-            excelWriterBuilder.registerWriteHandler(new ImageWriteHandler());
+            excelWriterBuilder.withTemplate(this.templateFilePath);
             excelWriter = excelWriterBuilder.build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
@@ -198,16 +212,6 @@ public class ExcelSheet {
                 }
             });
         } else {
-            ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
-            for (ExcelMergeCell mergeCell : this.mergeCellList) {
-                excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
-                        mergeCell.getFirstRowIndex(),
-                        mergeCell.getLastRowIndex(),
-                        mergeCell.getFirstColumnIndex(),
-                        mergeCell.getLastColumnIndex()
-                ));
-            }
-            excelWriterBuilder.registerWriteHandler(new ImageWriteHandler());
             excelWriter = excelWriterBuilder.build();
             pageFun.apply(page -> {
                 WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
@@ -224,7 +228,7 @@ public class ExcelSheet {
 
 
     /**
-     * 分页导出Excel
+     * 分页导出Excel（带模板文件的支持包含非行数据，即复杂填充）
      *
      * @param fileName 文件名
      * @param pageFun  回调函数
@@ -238,17 +242,11 @@ public class ExcelSheet {
         else
             fileName = fileName + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+        this.registerWriteHandler(excelWriterBuilder);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
-            for (ExcelMergeCell mergeCell : this.mergeCellList) {
-                excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
-                        mergeCell.getFirstRowIndex(),
-                        mergeCell.getLastRowIndex(),
-                        mergeCell.getFirstColumnIndex(),
-                        mergeCell.getLastColumnIndex()
-                ));
-            }
+            excelWriterBuilder.withTemplate(this.templateFilePath);
             excelWriter = excelWriterBuilder.build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
@@ -262,15 +260,6 @@ public class ExcelSheet {
                 }
             });
         } else {
-            ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
-            for (ExcelMergeCell mergeCell : this.mergeCellList) {
-                excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
-                        mergeCell.getFirstRowIndex(),
-                        mergeCell.getLastRowIndex(),
-                        mergeCell.getFirstColumnIndex(),
-                        mergeCell.getLastColumnIndex()
-                ));
-            }
             excelWriter = excelWriterBuilder.build();
             pageFun.apply(page -> {
                 WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
@@ -305,14 +294,7 @@ public class ExcelSheet {
         } else {
             excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
         }
-        for (ExcelMergeCell mergeCell : this.mergeCellList) {
-            excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
-                    mergeCell.getFirstRowIndex(),
-                    mergeCell.getLastRowIndex(),
-                    mergeCell.getFirstColumnIndex(),
-                    mergeCell.getLastColumnIndex()
-            ));
-        }
+        this.registerWriteHandler(excelWriterBuilder);
         excelWriter = excelWriterBuilder.build();
         WriteSheet writeSheet = EasyExcel.writerSheet().build();
         if (CollUtil.isNotEmpty(dataList)) {
@@ -344,14 +326,7 @@ public class ExcelSheet {
         } else {
             excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
         }
-        for (ExcelMergeCell mergeCell : this.mergeCellList) {
-            excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
-                    mergeCell.getFirstRowIndex(),
-                    mergeCell.getLastRowIndex(),
-                    mergeCell.getFirstColumnIndex(),
-                    mergeCell.getLastColumnIndex()
-            ));
-        }
+        this.registerWriteHandler(excelWriterBuilder);
         excelWriter = excelWriterBuilder.build();
         WriteSheet writeSheet = EasyExcel.writerSheet().build();
         FillConfig fillConfig = FillConfig.builder().forceNewRow(Boolean.TRUE).build();
@@ -810,6 +785,145 @@ public class ExcelSheet {
         return this;
     }
 
+    /**
+     * 冻结窗格配置
+     * @param colSplit 冻结的列数
+     * @param rowSplit 冻结的行数
+     * @param leftmostColumn 右方可见的首列
+     * @param topRow 下方可见的首行
+     */
+    public ExcelSheet freezePane(int colSplit, int rowSplit, int leftmostColumn, int topRow) {
+        paneInfo = new PaneInformation((short) colSplit, (short) rowSplit, (short) topRow, (short) leftmostColumn,
+               PaneInformation.PANE_LOWER_RIGHT, true);
+        return this;
+    }
+
+    /**
+     * 内容单元格水平对齐方式
+     * @param alignment 对齐方式
+     */
+    public ExcelSheet contentHorizontalAlignment(Integer alignment) {
+        this.contentHorizontalAlignment = alignment;
+        return this;
+    }
+
+    /**
+     * 增加自定义写处理器
+     * @param writeHandler 自定义写处理器
+     */
+    public ExcelSheet customWriteHandler(WriteHandler writeHandler) {
+        if (null != writeHandler) {
+            this.customWriteHandlerList.add(writeHandler);
+        }
+        return this;
+    }
+
+    /**
+     * 统一注册写处理器
+     * @param excelWriterBuilder EasyExcel写构建器
+     */
+    private void registerWriteHandler(ExcelWriterBuilder excelWriterBuilder) {
+        // 注册合并单元格处理器
+        for (ExcelMergeCell mergeCell : this.mergeCellList) {
+            excelWriterBuilder.registerWriteHandler(new OnceAbsoluteMergeStrategy(
+                    mergeCell.getFirstRowIndex(),
+                    mergeCell.getLastRowIndex(),
+                    mergeCell.getFirstColumnIndex(),
+                    mergeCell.getLastColumnIndex()
+            ));
+        }
+        // 注册冻结窗格处理器
+        PaneInformation paneInfo = this.paneInfo;
+        excelWriterBuilder.registerWriteHandler(new AbstractSheetWriteHandler() {
+            @Override
+            public void afterSheetCreate(WriteWorkbookHolder writeWorkbookHolder, WriteSheetHolder writeSheetHolder) {
+                // 获取当前sheet
+                Sheet sheet = writeSheetHolder.getSheet();
+                // 冻结窗口（参数含义：冻结的列数，冻结的行数，右方可见的首列，下方可见的首行）[0, 1, 0, 1]
+                if (null != paneInfo) {
+                    sheet.createFreezePane(
+                            paneInfo.getVerticalSplitPosition(),
+                            paneInfo.getHorizontalSplitPosition(),
+                            paneInfo.getVerticalSplitLeftColumn(),
+                            paneInfo.getHorizontalSplitTopRow()
+                    );
+                }
+            }
+        });
+        // 注册自定义写处理器
+        if (!this.customWriteHandlerList.isEmpty()) {
+            for (WriteHandler customWriteHandler : this.customWriteHandlerList) {
+                excelWriterBuilder.registerWriteHandler(customWriteHandler);
+            }
+        }
+    }
+
+    /**
+     * 注册图片处理器
+     */
+    public ExcelSheet registerImageWriteHandler() {
+        this.customWriteHandlerList.add(new ImageWriteHandler());
+        return this;
+    }
+
+    /**
+     * 注册表格的行/列样式处理器
+     */
+    public ExcelSheet registerHorizontalCellStyle() {
+        // 创建标题样式
+        WriteCellStyle headCellStyle = new WriteCellStyle();
+        headCellStyle.setFillPatternType(FillPatternType.NO_FILL); // 透明背景
+
+        WriteFont headFont = new WriteFont();
+        headFont.setFontName("宋体");
+        headFont.setFontHeightInPoints((short) 12);
+        headFont.setBold(true);
+        headCellStyle.setWriteFont(headFont);
+
+        // 创建内容样式
+        WriteCellStyle contentCellStyle = new WriteCellStyle();
+        try {
+            HorizontalAlignment contentHorizontalAlign = HorizontalAlignment.forInt(this.contentHorizontalAlignment);
+            contentCellStyle.setHorizontalAlignment(contentHorizontalAlign);
+        } catch (Exception e) {
+            contentCellStyle.setHorizontalAlignment(HorizontalAlignment.LEFT);
+        }
+        contentCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        // 设置内容区边框样式
+        contentCellStyle.setBorderLeft(BorderStyle.THIN);
+        contentCellStyle.setBorderRight(BorderStyle.THIN);
+        contentCellStyle.setBorderTop(BorderStyle.THIN);
+        contentCellStyle.setBorderBottom(BorderStyle.THIN);
+        contentCellStyle.setLeftBorderColor(IndexedColors.BLACK.getIndex());
+        contentCellStyle.setRightBorderColor(IndexedColors.BLACK.getIndex());
+        contentCellStyle.setTopBorderColor(IndexedColors.BLACK.getIndex());
+        contentCellStyle.setBottomBorderColor(IndexedColors.BLACK.getIndex());
+
+        this.customWriteHandlerList.add(new HorizontalCellStyleStrategy(headCellStyle, contentCellStyle));
+        return this;
+    }
+
+    /**
+     * 注册行高处理器
+     * @param headRowHeight 表头行高
+     * @param contentRowHeight 内容行高
+     */
+    public ExcelSheet registerRowHeightStyle(Short headRowHeight, Short contentRowHeight) {
+        this.customWriteHandlerList.add(new SimpleRowHeightStyleStrategy(headRowHeight, contentRowHeight));
+        return this;
+    }
+
+    /**
+     * 注册列宽处理器
+     * 列宽配置示例：{ "A": 10, "B": 20, "C": 30 } 表示列A的宽度为10(可显示10个英文字符或5个中文字符)，列B的宽度为20，列C的宽度为30
+     * @param columnWidthMap 列宽配置(key:列名[例如 A/B/C];value:列宽)
+     * @param autoSize 是否自动列宽
+     */
+    public ExcelSheet registerColumnWidthStyle(Map<String, Integer> columnWidthMap, boolean autoSize) {
+        this.customWriteHandlerList.add(new ColumnWidthStyleStrategy(columnWidthMap, autoSize));
+        return this;
+    }
+
     private void initTplHead() {
         ExcelAnalysisEventListener listener = new ExcelAnalysisEventListener() {
             private int rowIndex = 0;
@@ -846,15 +960,13 @@ public class ExcelSheet {
     private List<List<String>> getHead() {
         // 1、没有给出头信息则返回空
         // 2、模板头不为空也返回空，以模板头为准
-        if (this.headList == null || this.headList.size() == 0 || this.tplHeadList.size() != 0)
+        if (headList.isEmpty() || !this.tplHeadList.isEmpty())
             return new ArrayList<>();
         List<List<String>> head = new ArrayList<>();
-        if (null != headList && headList.size() != 0) {
-            for (ExcelHead excelHead : headList) {
-                List<String> col = new ArrayList<>();
-                Collections.addAll(col, excelHead.getValue().split(","));
-                head.add(col);
-            }
+        for (ExcelHead excelHead : headList) {
+            List<String> col = new ArrayList<>();
+            Collections.addAll(col, excelHead.getValue().split(","));
+            head.add(col);
         }
         return head;
     }
