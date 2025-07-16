@@ -328,6 +328,91 @@ public class NamedTable extends AbstractTable {
                 .collect(Collectors.toList()));
     }
 
+    /**
+     * 批量插入(一次insert)
+     * @param collection 各项列和值
+     * @return
+     */
+    public int batchOneInsert(List<Map<String, Object>> collection) {
+        return batchOneInsert(collection, 500);
+    }
+
+    /**
+     * 批量插入(一次insert)
+     * @param collection 各项列和值
+     * @param batchSize 每批次大小，默认为500条
+     * @return
+     */
+    public int batchOneInsert(List<Map<String, Object>> collection, int batchSize) {
+        // 提前检查集合是否为空
+        if (collection == null || collection.isEmpty()) {
+            throw new APIException("要插入的数据不能为空");
+        }
+
+        // 提取所有唯一的列名，并提前进行映射处理
+        Set<String> keys = new LinkedHashSet<>();
+        for (Map<String, Object> item : collection) {
+            item.keySet().stream().map(rowMapColumnMapper).forEach(keys::add);
+        }
+
+        // 检查列名是否为空
+        if (keys.isEmpty()) {
+            throw new APIException("要插入的列不能为空");
+        }
+
+        // 构建值占位符模板
+        String valuePlaceholders = "(" + String.join(",", Collections.nCopies(keys.size(), "?")) + ")";
+
+        // 使用 StringJoiner 构建列名部分
+        String columnJoiner = StringUtils.join(keys.stream().map(rowMapColumnMapper).collect(Collectors.toList()), ",");
+
+        // 按 batchSize 分割数据
+        List<List<Map<String, Object>>> splitBatchList = new ArrayList<>();
+        for (int i = 0; i < collection.size(); i += batchSize) {
+            splitBatchList.add(collection.subList(i, Math.min(i + batchSize, collection.size())));
+        }
+        int count = 0;
+        for (List<Map<String, Object>> batch : splitBatchList) {
+            // 构建批量值占位符
+            StringJoiner valuesJoiner = new StringJoiner(",");
+            for (int i = 0; i < batch.size(); i++) {
+                valuesJoiner.add(valuePlaceholders);
+            }
+
+            // 构建 SQL 语句
+            String sql = String.format("insert into %s (%s) values %s", tableName, columnJoiner, valuesJoiner);
+
+            // 构建参数列表
+            List<Object> params = new ArrayList<>();
+            for (Map<String, Object> item : batch) {
+                for (String mappedKey : keys) {
+                    String originalKey = getOriginalKey(mappedKey, item);
+                    params.add(originalKey != null ? item.get(originalKey) : null);
+                }
+            }
+
+            // 执行批量插入
+            count += this.dbModule.update(new BoundSql(sql, params, dbModule));
+        }
+
+        return count;
+    }
+
+    /**
+     * 根据映射后的键获取原始键
+     * @param mappedKey 映射后的键
+     * @param item 数据项
+     * @return 原始键
+     */
+    private String getOriginalKey(String mappedKey, Map<String, Object> item) {
+        for (Map.Entry<String, Object> entry : item.entrySet()) {
+            if (rowMapColumnMapper.apply(entry.getKey()).equals(mappedKey)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
     @Override
     public int update() {
         return update(null);
