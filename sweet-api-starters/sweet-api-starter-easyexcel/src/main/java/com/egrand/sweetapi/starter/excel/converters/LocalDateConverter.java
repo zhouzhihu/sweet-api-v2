@@ -2,8 +2,9 @@ package com.egrand.sweetapi.starter.excel.converters;
 
 import com.alibaba.excel.converters.Converter;
 import com.alibaba.excel.enums.CellDataTypeEnum;
-import com.alibaba.excel.metadata.CellData;
 import com.alibaba.excel.metadata.GlobalConfiguration;
+import com.alibaba.excel.metadata.data.ReadCellData;
+import com.alibaba.excel.metadata.data.WriteCellData;
 import com.alibaba.excel.metadata.property.ExcelContentProperty;
 
 import java.time.LocalDate;
@@ -22,14 +23,14 @@ public class LocalDateConverter implements Converter<LocalDate> {
     }
 
     @Override
-    public LocalDate convertToJavaData(CellData cellData, ExcelContentProperty contentProperty,
+    public LocalDate convertToJavaData(ReadCellData cellData, ExcelContentProperty contentProperty,
                                        GlobalConfiguration globalConfiguration) throws Exception {
         return LocalDate.parse(cellData.getStringValue(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
     }
 
     @Override
-    public CellData<String> convertToExcelData(LocalDate value, ExcelContentProperty contentProperty,
-                                       GlobalConfiguration globalConfiguration) throws Exception {
-        return new CellData<>(value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+    public WriteCellData<String> convertToExcelData(LocalDate value, ExcelContentProperty contentProperty,
+                                                    GlobalConfiguration globalConfiguration) throws Exception {
+        return new WriteCellData<>(value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
     }
 }

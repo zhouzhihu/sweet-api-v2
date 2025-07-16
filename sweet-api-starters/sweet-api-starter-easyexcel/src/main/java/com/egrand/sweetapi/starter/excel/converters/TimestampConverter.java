@@ -2,8 +2,9 @@ package com.egrand.sweetapi.starter.excel.converters;
 
 import com.alibaba.excel.converters.Converter;
 import com.alibaba.excel.enums.CellDataTypeEnum;
-import com.alibaba.excel.metadata.CellData;
 import com.alibaba.excel.metadata.GlobalConfiguration;
+import com.alibaba.excel.metadata.data.ReadCellData;
+import com.alibaba.excel.metadata.data.WriteCellData;
 import com.alibaba.excel.metadata.property.ExcelContentProperty;
 
 import java.sql.Timestamp;
@@ -23,13 +24,13 @@ public class TimestampConverter implements Converter<Timestamp> {
     }
 
     @Override
-    public Timestamp convertToJavaData(CellData cellData, ExcelContentProperty excelContentProperty, GlobalConfiguration globalConfiguration) throws Exception {
+    public Timestamp convertToJavaData(ReadCellData cellData, ExcelContentProperty excelContentProperty, GlobalConfiguration globalConfiguration) throws Exception {
         return Timestamp.valueOf(LocalDateTime.parse(cellData.getStringValue(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
     }
 
     @Override
-    public CellData<String> convertToExcelData(Timestamp value, ExcelContentProperty contentProperty,
-                                               GlobalConfiguration globalConfiguration) {
-        return new CellData<>(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(value));
+    public WriteCellData<String> convertToExcelData(Timestamp value, ExcelContentProperty contentProperty,
+                                                    GlobalConfiguration globalConfiguration) {
+        return new WriteCellData<>(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(value));
     }
 }

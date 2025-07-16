@@ -7,6 +7,7 @@ import cn.hutool.poi.excel.ExcelReader;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.context.AnalysisContext;
+import com.alibaba.excel.enums.CellExtraTypeEnum;
 import com.alibaba.excel.read.metadata.holder.ReadSheetHolder;
 import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.excel.write.builder.ExcelWriterBuilder;
@@ -36,15 +37,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ExcelSheet {
@@ -157,10 +153,7 @@ public class ExcelSheet {
      * @throws IOException
      */
     public ResponseEntity<?> execute(String fileName) throws IOException {
-        if (StrUtil.isEmpty(fileName))
-            fileName = "noName" + System.currentTimeMillis() + ".xlsx";
-        else
-            fileName = fileName + ".xlsx";
+        fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
         ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
@@ -189,10 +182,7 @@ public class ExcelSheet {
      * @throws IOException
      */
     public ResponseEntity<?> execute(String fileName, Function<Consumer<IPageResult>, Integer> pageFun) throws IOException {
-        if (StrUtil.isEmpty(fileName))
-            fileName = "noName" + System.currentTimeMillis() + ".xlsx";
-        else
-            fileName = fileName + ".xlsx";
+        fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
         ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
         this.registerWriteHandler(excelWriterBuilder);
@@ -237,10 +227,7 @@ public class ExcelSheet {
      * @throws IOException
      */
     public ResponseEntity<?> execute2(String fileName, Function<Consumer<IPageResult>, Integer> pageFun, Map<String, Object> dataMap) throws IOException {
-        if (StrUtil.isEmpty(fileName))
-            fileName = "noName" + System.currentTimeMillis() + ".xlsx";
-        else
-            fileName = fileName + ".xlsx";
+        fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
         ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
         this.registerWriteHandler(excelWriterBuilder);
@@ -282,10 +269,7 @@ public class ExcelSheet {
      * @throws IOException
      */
     public ResponseEntity<?> executeFill(String fileName, List<Map<String, Object>> dataList) throws IOException {
-        if (StrUtil.isEmpty(fileName))
-            fileName = "noName" + System.currentTimeMillis() + ".xlsx";
-        else
-            fileName = fileName + ".xlsx";
+        fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
         ExcelWriterBuilder excelWriterBuilder;
         ExcelWriter excelWriter;
@@ -314,10 +298,7 @@ public class ExcelSheet {
      * @throws IOException
      */
     public ResponseEntity<?> executeFill(String fileName, List<Map<String, Object>> dataList, Map<String, Object> map) throws IOException {
-        if (StrUtil.isEmpty(fileName))
-            fileName = "noName" + System.currentTimeMillis() + ".xlsx";
-        else
-            fileName = fileName + ".xlsx";
+        fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
         ExcelWriterBuilder excelWriterBuilder;
         ExcelWriter excelWriter;
@@ -355,11 +336,12 @@ public class ExcelSheet {
              * @return 是否成功
              */
             @Override
-            Integer process(List<Map<Integer, String>> dataMap) {
+            protected Integer process(List<Map<Integer, String>> dataMap) {
                 try {
                     List<Map<String, Object>> rowList = this.getRowList(dataMap);
-                    if (null == rowList || rowList.size() == 0)
+                    if (null == rowList || rowList.size() == 0) {
                         return 0;
+                    }
                     return fun.apply(rowList);
                 } catch (Exception e) {
                     log.error(e.getMessage());
@@ -373,8 +355,9 @@ public class ExcelSheet {
              * @return
              */
             public List<Map<String, Object>> getRowList(List<Map<Integer, String>> dataList) {
-                if (null == dataList || dataList.size() == 0)
+                if (null == dataList || dataList.size() == 0) {
                     return null;
+                }
                 setTplHeadFieldFromHead();
                 List<Map<String, Object>> rowList = new ArrayList<>();
                 dataList.forEach(dataMap -> {
@@ -418,11 +401,12 @@ public class ExcelSheet {
              * @return 是否成功
              */
             @Override
-            Integer process(List<Map<Integer, String>> dataMap) {
+            protected Integer process(List<Map<Integer, String>> dataMap) {
                 try {
                     List<Map<String, Object>> rowList = this.getRowList(dataMap);
-                    if (null == rowList || rowList.size() == 0)
+                    if (null == rowList || rowList.size() == 0) {
                         return 0;
+                    }
                     return fun.apply(rowList);
                 } catch (Exception e) {
                     log.error(e.getMessage());
@@ -436,8 +420,9 @@ public class ExcelSheet {
              * @return
              */
             public List<Map<String, Object>> getRowList(List<Map<Integer, String>> dataList) {
-                if (null == dataList || dataList.size() == 0)
+                if (null == dataList || dataList.size() == 0) {
                     return null;
+                }
                 setTplHeadFieldFromHead();
                 List<Map<String, Object>> rowList = new ArrayList<>();
                 dataList.forEach(dataMap -> {
@@ -501,11 +486,12 @@ public class ExcelSheet {
              * @return 是否成功
              */
             @Override
-            Integer process(List<Map<Integer, String>> dataMap) {
+            protected Integer process(List<Map<Integer, String>> dataMap) {
                 try {
                     List<Map<String, Object>> rowList = this.getRowList(dataMap);
-                    if (null == rowList || rowList.size() == 0)
+                    if (null == rowList || rowList.size() == 0) {
                         return 0;
+                    }
                     return fun.apply(rowList);
                 } catch (Exception e) {
                     log.error(e.getMessage());
@@ -519,8 +505,9 @@ public class ExcelSheet {
              * @return
              */
             public List<Map<String, Object>> getRowList(List<Map<Integer, String>> dataList) {
-                if (null == dataList || dataList.size() == 0)
+                if (null == dataList || dataList.size() == 0) {
                     return null;
+                }
                 setTplHeadFieldFromHead();
                 List<Map<String, Object>> rowList = new ArrayList<>();
                 dataList.forEach(dataMap -> {
@@ -675,8 +662,9 @@ public class ExcelSheet {
      * @return
      */
     public ExcelSheet row(Integer rowNumber, Map<String, Object> row) {
-        if (null == row && row.size() == 0)
+        if (null == row && row.size() == 0) {
             return this;
+        }
         if (this.tplHeadList.size() != 0) {
             // 有模板
             if (this.headList.size() == 0) {
@@ -705,25 +693,23 @@ public class ExcelSheet {
             }
         } else {
             // 无模板
+            Map<Integer, Object> rowData = new HashMap<>();
             if (this.headList.size() == 0) {
                 // 没有头信息则直接组装行数据
-                Map<Integer, Object> rowData = new HashMap<>();
                 int col = 1;
                 for (String key : row.keySet()) {
                     rowData.put(col, row.get(key));
                     col++;
                 }
-                this.rowMap.put(rowNumber, rowData);
             } else {
                 // 有头则按头的顺序组装行数据
-                Map<Integer, Object> rowData = new HashMap<>();
                 for (ExcelHead excelHead : headList) {
                     if (row.containsKey(excelHead.getField())) {
                         rowData.put(this.getColNumberFromHead(excelHead.getField()), row.get(excelHead.getField()));
                     }
                 }
-                this.rowMap.put(rowNumber, rowData);
             }
+            this.rowMap.put(rowNumber, rowData);
         }
 
         return this;
@@ -736,8 +722,9 @@ public class ExcelSheet {
      * @return
      */
     public ExcelSheet row(List<Map<String, Object>> rows) {
-        if (null == rows || rows.size() == 0)
+        if (null == rows || rows.size() == 0) {
             return this;
+        }
         for (int i = 0; i < rows.size(); i++) {
             int j = i;
             row(j++, rows.get(i));
@@ -771,8 +758,9 @@ public class ExcelSheet {
      * @return
      */
     public ExcelSheet merge(List<Map<String, Integer>> mergeList) {
-        if (null == mergeList || mergeList.isEmpty())
+        if (null == mergeList || mergeList.isEmpty()) {
             return this;
+        }
         for (Map<String, Integer> mergeCell : mergeList) {
             ExcelMergeCell excelMergeCell = ExcelMergeCell.builder()
                     .firstRowIndex(mergeCell.get("firstRow"))
@@ -872,7 +860,8 @@ public class ExcelSheet {
     public ExcelSheet registerHorizontalCellStyle() {
         // 创建标题样式
         WriteCellStyle headCellStyle = new WriteCellStyle();
-        headCellStyle.setFillPatternType(FillPatternType.NO_FILL); // 透明背景
+        // 透明背景
+        headCellStyle.setFillPatternType(FillPatternType.NO_FILL);
 
         WriteFont headFont = new WriteFont();
         headFont.setFontName("宋体");
@@ -889,6 +878,11 @@ public class ExcelSheet {
             contentCellStyle.setHorizontalAlignment(HorizontalAlignment.LEFT);
         }
         contentCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        // 设置字体
+        WriteFont contentFont = new WriteFont();
+        contentFont.setFontName("宋体");
+        contentFont.setFontHeightInPoints((short) 12);
+        contentCellStyle.setWriteFont(contentFont);
         // 设置内容区边框样式
         contentCellStyle.setBorderLeft(BorderStyle.THIN);
         contentCellStyle.setBorderRight(BorderStyle.THIN);
@@ -929,27 +923,64 @@ public class ExcelSheet {
             private int rowIndex = 0;
 
             @Override
-            Integer process(List<Map<Integer, String>> dataMap) {
-                // doNothing
+            protected Integer process(List<Map<Integer, String>> dataMap) {
                 return 0;
             }
 
             @Override
             public boolean hasNext(AnalysisContext context) {
+                if (headRowNumber >= rowIndex) {
+                    return true;
+                }
                 rowIndex++;
-                return headRowNumber >= rowIndex;
+                return false;
             }
         };
         listener.setReadHeadOnly(true);
         EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
-                .doReadAll();
+                .extraRead(CellExtraTypeEnum.MERGE).doReadAll();
         // 获取头信息
-        Map<Integer, Map<Integer, ExcelHead>> headMap = listener.getHeadMap();
-        if (null != headMap && headMap.size() != 0) {
-            // 获取最后一行，当excel存在多行头只取最后一行
-            Map<Integer, ExcelHead> excelHeadMap = headMap.get(headMap.size() - 1);
-            excelHeadMap.keySet().forEach(value -> this.tplHeadList.add(excelHeadMap.get(value)));
+        List<ExcelHead> headList = listener.getHeaderList();
+        List<ExcelHead> heads = CollUtil.filterNew(headList, head -> head.getRowIndex() == headRowNumber - 1)
+                .stream()
+                .sorted(Comparator.comparing(ExcelHead::getColIndex))
+                .map(head -> {
+                    multiRowValueHandler(headList, head);
+                    return head;
+                })
+                .collect(Collectors.toList());
+        if (!heads.isEmpty()) {
+            this.tplHeadList.addAll(heads);
         }
+    }
+
+    /**
+     * 查找同列不同行的上级单元格信息，并拼接到当前单元格的值中，直到找到最上级的单元格为止。
+     * @param headList
+     * @param node
+     */
+    private static void multiRowValueHandler(List<ExcelHead> headList, ExcelHead node) {
+        if (headList == null || headList.isEmpty()) {
+            return;
+        }
+        List<ExcelHead> parentList = CollUtil.filterNew(headList, head -> head.getRowIndex() <= node.getRowIndex() - 1
+                && head.getColIndex().equals(node.getColIndex())).stream().sorted((a, b) -> {
+            if (a.getRowIndex().equals(b.getRowIndex())) {
+                return b.getColIndex().compareTo(a.getColIndex());
+            }
+            return b.getRowIndex().compareTo(a.getRowIndex());
+        }).collect(Collectors.toList());
+        if (parentList.isEmpty()) {
+            return;
+        }
+        StringBuilder value = new StringBuilder(node.getValue());
+        for (ExcelHead parent : parentList) {
+            if (parent.getValue() != null &&
+                    parent.getMergeKey() != null && !parent.getMergeKey().equals(node.getMergeKey())) {
+                value.insert(0, parent.getValue() + "_");
+            }
+        }
+        node.setValue(value.toString());
     }
 
     /**
@@ -960,8 +991,9 @@ public class ExcelSheet {
     private List<List<String>> getHead() {
         // 1、没有给出头信息则返回空
         // 2、模板头不为空也返回空，以模板头为准
-        if (headList.isEmpty() || !this.tplHeadList.isEmpty())
+        if (headList.isEmpty() || !this.tplHeadList.isEmpty()) {
             return new ArrayList<>();
+        }
         List<List<String>> head = new ArrayList<>();
         for (ExcelHead excelHead : headList) {
             List<String> col = new ArrayList<>();
@@ -977,8 +1009,9 @@ public class ExcelSheet {
      * @return
      */
     private List<List<Object>> getDataList() {
-        if (null == this.rowMap || this.rowMap.size() == 0)
+        if (null == this.rowMap || this.rowMap.size() == 0) {
             return new ArrayList<>();
+        }
         List<List<Object>> dataList = new ArrayList<>();
         this.rowMap.forEach((rowNo, row) -> {
             List<Object> rowData = new ArrayList<>();
@@ -992,19 +1025,22 @@ public class ExcelSheet {
      * 根据给出的头信息，设置模板头字段
      */
     private void setTplHeadFieldFromHead() {
-        if (this.headList.size() == 0 || this.tplHeadList.size() == 0)
+        if (this.headList.size() == 0 || this.tplHeadList.size() == 0) {
             return;
+        }
         this.tplHeadList.forEach(tplHead -> {
             this.headList.forEach(head -> {
-                if (head.getValue().equals(tplHead.getValue()))
+                if (head.getValue().equals(tplHead.getValue())) {
                     tplHead.setField(head.getField());
+                }
             });
         });
     }
 
     private ExcelHead getExcelHeadFromTplHead(Integer colNo) {
-        if (this.tplHeadList.size() == 0)
+        if (this.tplHeadList.size() == 0) {
             return null;
+        }
         for (int i = 0; i < this.tplHeadList.size(); i++) {
             if (i == colNo.intValue()) {
                 return this.tplHeadList.get(i);

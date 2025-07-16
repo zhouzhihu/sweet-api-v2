@@ -1,7 +1,7 @@
 package com.egrand.sweetapi.plugin.excel.module;
 
-import com.alibaba.excel.metadata.CellData;
 import com.alibaba.excel.metadata.Head;
+import com.alibaba.excel.metadata.data.WriteCellData;
 import com.alibaba.excel.write.handler.CellWriteHandler;
 import com.alibaba.excel.write.metadata.holder.WriteSheetHolder;
 import com.alibaba.excel.write.metadata.holder.WriteTableHolder;
@@ -14,6 +14,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ImageWriteHandler implements CellWriteHandler {
+
     private final Pattern base64Pattern; // Base64数据正则表达式
 
     public ImageWriteHandler() {
@@ -31,13 +32,15 @@ public class ImageWriteHandler implements CellWriteHandler {
     }
 
     @Override
-    public void afterCellDataConverted(WriteSheetHolder writeSheetHolder, WriteTableHolder writeTableHolder, CellData cellData, Cell cell, Head head, Integer integer, Boolean isHead) {
+    public void afterCellDataConverted(WriteSheetHolder writeSheetHolder, WriteTableHolder writeTableHolder, WriteCellData cellData, Cell cell, Head head, Integer integer, Boolean isHead) {
 
     }
 
     @Override
-    public void afterCellDispose(WriteSheetHolder writeSheetHolder, WriteTableHolder writeTableHolder, List<CellData> list, Cell cell, Head head, Integer integer, Boolean isHead) {
-        if (isHead) return;
+    public void afterCellDispose(WriteSheetHolder writeSheetHolder, WriteTableHolder writeTableHolder, List<WriteCellData<?>> list, Cell cell, Head head, Integer integer, Boolean isHead) {
+        if (isHead) {
+            return;
+        }
         Sheet sheet = writeSheetHolder.getSheet();
         Workbook workbook = sheet.getWorkbook();
 
@@ -45,7 +48,9 @@ public class ImageWriteHandler implements CellWriteHandler {
         int colIndex = cell.getColumnIndex();
         try {// 获取单元格值
             String cellValue = getCellValue(cell);
-            if (cellValue == null || cellValue.isEmpty()) return;
+            if (cellValue == null || cellValue.isEmpty()) {
+                return;
+            }
 
             // 检查是否为Base64图片格式
             Matcher matcher = base64Pattern.matcher(cellValue);
@@ -56,7 +61,7 @@ public class ImageWriteHandler implements CellWriteHandler {
                 // 解码Base64数据
                 byte[] imageBytes = Base64.getDecoder().decode(base64Data);
                 // 设置单元格宽度和高度
-//                sheet.setColumnWidth(colIndex, 25 * 256);
+                // sheet.setColumnWidth(colIndex, 25 * 256);
 
                 Row row = sheet.getRow(rowIndex);
                 if (row == null) {

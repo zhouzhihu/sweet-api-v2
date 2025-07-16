@@ -14,6 +14,8 @@
 			<includes>
 				<include>com.egrand.sweetapi.starter:sweet-api-starter-easyexcel</include>
 				<include>com.alibaba:easyexcel</include>
+				<include>com.alibaba:easyexcel-core</include>
+				<include>com.alibaba:easyexcel-support</include>
 				<include>org.apache.poi:poi</include>
 				<include>org.apache.poi:poi-ooxml</include>
 				<include>org.apache.poi:poi-ooxml-schemas</include>
