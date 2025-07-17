@@ -155,10 +155,11 @@ public class ExcelSheet {
     public ResponseEntity<?> execute(String fileName) throws IOException {
         fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
-        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath);
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriterBuilder.withTemplate(this.templateFilePath);
+            excelWriterBuilder.withTemplate(this.templateFilePath).head(this.getHead());
         } else {
+            excelWriterBuilder.head(this.getHead());
             // Deprecated: 列宽不建议使用这种方式，请使用自定义列宽策略ColumnWidthStyleStrategy
             if(!columnWidthList.isEmpty()) {
                 // 设置单元格宽度
@@ -184,11 +185,11 @@ public class ExcelSheet {
     public ResponseEntity<?> execute(String fileName, Function<Consumer<IPageResult>, Integer> pageFun) throws IOException {
         fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
-        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath);
         this.registerWriteHandler(excelWriterBuilder);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriterBuilder.withTemplate(this.templateFilePath);
+            excelWriterBuilder.withTemplate(this.templateFilePath).head(this.getHead());
             excelWriter = excelWriterBuilder.build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
@@ -202,6 +203,7 @@ public class ExcelSheet {
                 }
             });
         } else {
+            excelWriterBuilder.head(this.getHead());
             excelWriter = excelWriterBuilder.build();
             pageFun.apply(page -> {
                 WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
@@ -229,11 +231,11 @@ public class ExcelSheet {
     public ResponseEntity<?> execute2(String fileName, Function<Consumer<IPageResult>, Integer> pageFun, Map<String, Object> dataMap) throws IOException {
         fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
-        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath);
         this.registerWriteHandler(excelWriterBuilder);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriterBuilder.withTemplate(this.templateFilePath);
+            excelWriterBuilder.withTemplate(this.templateFilePath).head(this.getHead());
             excelWriter = excelWriterBuilder.build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
@@ -247,6 +249,7 @@ public class ExcelSheet {
                 }
             });
         } else {
+            excelWriterBuilder.head(this.getHead());
             excelWriter = excelWriterBuilder.build();
             pageFun.apply(page -> {
                 WriteSheet writeSheet = EasyExcel.writerSheet(1).build();
