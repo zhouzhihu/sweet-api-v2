@@ -25,6 +25,7 @@ import com.alibaba.excel.write.style.row.SimpleRowHeightStyleStrategy;
 import com.egrand.sweetapi.core.IPageResult;
 import com.egrand.sweetapi.core.LocalFileServiceFactory;
 import com.egrand.sweetapi.plugin.excel.style.ColumnWidthStyleStrategy;
+import com.egrand.sweetapi.plugin.excel.style.HyperLinkCellWriteHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
@@ -155,7 +156,33 @@ public class ExcelSheet {
     public ResponseEntity<?> execute(String fileName) throws IOException {
         fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
-        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath);
+        this.toFile(tmpFilePath);
+        return this.excelModule.export(fileName, tmpFilePath);
+    }
+
+    /**
+     * 分页导出Excel
+     *
+     * @param fileName 文件名
+     * @return
+     * @throws IOException
+     */
+    public ResponseEntity<?> execute(String fileName, Function<Consumer<IPageResult>, Integer> pageFun) throws IOException {
+        fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
+        String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
+        this.toFile(tmpFilePath, pageFun);
+        return this.excelModule.export(fileName, tmpFilePath);
+    }
+
+    /**
+     * 导出Excel
+     *
+     * @param filePath 文件路径
+     * @return
+     * @throws IOException
+     */
+    public void toFile(String filePath) throws IOException {
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(filePath);
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
             excelWriterBuilder.withTemplate(this.templateFilePath).head(this.getHead());
         } else {
@@ -172,32 +199,25 @@ public class ExcelSheet {
         writeSheet.setSheetName(this.name);
         excelWriter.write(this.getDataList(), writeSheet);
         excelWriter.finish();
-        return this.excelModule.export(fileName, tmpFilePath);
     }
 
     /**
-     * 分页导出Excel
+     * 分页生成Excel文件
      *
-     * @param fileName 文件名
+     * @param filePath 文件路径
      * @return
      * @throws IOException
      */
-    public ResponseEntity<?> execute(String fileName, Function<Consumer<IPageResult>, Integer> pageFun) throws IOException {
-        fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
-        String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
-        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath);
+    public void toFile(String filePath, Function<Consumer<IPageResult>, Integer> pageFun) throws IOException {
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(filePath);
         this.registerWriteHandler(excelWriterBuilder);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriterBuilder.withTemplate(this.templateFilePath).head(this.getHead());
+            excelWriterBuilder.withTemplate(this.templateFilePath);
             excelWriter = excelWriterBuilder.build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
-                if (CollUtil.isNotEmpty(page.getRecords())) {
-                    excelWriter.fill(page.getRecords(), writeSheet);
-                } else {
-                    excelWriter.fill(new ArrayList<>(), writeSheet);
-                }
+                excelWriter.fill(CollUtil.defaultIfEmpty(page.getRecords(), new ArrayList<>()), writeSheet);
                 if (MapUtil.isNotEmpty(page.getExtra())) {
                     excelWriter.fill(page.getExtra(), writeSheet);
                 }
@@ -215,9 +235,7 @@ public class ExcelSheet {
             });
         }
         excelWriter.finish();
-        return this.excelModule.export(fileName, tmpFilePath);
     }
-
 
     /**
      * 分页导出Excel（带模板文件的支持包含非行数据，即复杂填充）
@@ -228,14 +246,15 @@ public class ExcelSheet {
      * @return
      * @throws IOException
      */
-    public ResponseEntity<?> execute2(String fileName, Function<Consumer<IPageResult>, Integer> pageFun, Map<String, Object> dataMap) throws IOException {
+    public ResponseEntity<?> execute2(String fileName, Function<Consumer<IPageResult>, Integer> pageFun,
+                                      Map<String, Object> dataMap) throws IOException {
         fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
         ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath);
         this.registerWriteHandler(excelWriterBuilder);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriterBuilder.withTemplate(this.templateFilePath).head(this.getHead());
+            excelWriterBuilder.withTemplate(this.templateFilePath);
             excelWriter = excelWriterBuilder.build();
             WriteSheet writeSheet = EasyExcel.writerSheet().build();
             pageFun.apply(page -> {
@@ -274,12 +293,12 @@ public class ExcelSheet {
     public ResponseEntity<?> executeFill(String fileName, List<Map<String, Object>> dataList) throws IOException {
         fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
-        ExcelWriterBuilder excelWriterBuilder;
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
+            excelWriterBuilder.withTemplate(this.templateFilePath);
         } else {
-            excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+            excelWriterBuilder.head(this.getHead());
         }
         this.registerWriteHandler(excelWriterBuilder);
         excelWriter = excelWriterBuilder.build();
@@ -303,12 +322,12 @@ public class ExcelSheet {
     public ResponseEntity<?> executeFill(String fileName, List<Map<String, Object>> dataList, Map<String, Object> map) throws IOException {
         fileName = StrUtil.blankToDefault(fileName, "noName" + System.currentTimeMillis()) + ".xlsx";
         String tmpFilePath = this.localFileServiceFactory.getService().getTmpFilePath(fileName);
-        ExcelWriterBuilder excelWriterBuilder;
+        ExcelWriterBuilder excelWriterBuilder = EasyExcel.write(tmpFilePath);
         ExcelWriter excelWriter;
         if (StrUtil.isNotEmpty(this.templateFilePath)) {
-            excelWriterBuilder = EasyExcel.write(tmpFilePath).withTemplate(this.templateFilePath).head(this.getHead());
+            excelWriterBuilder.withTemplate(this.templateFilePath);
         } else {
-            excelWriterBuilder = EasyExcel.write(tmpFilePath).head(this.getHead());
+            excelWriterBuilder.head(this.getHead());
         }
         this.registerWriteHandler(excelWriterBuilder);
         excelWriter = excelWriterBuilder.build();
@@ -918,6 +937,15 @@ public class ExcelSheet {
      */
     public ExcelSheet registerColumnWidthStyle(Map<String, Integer> columnWidthMap, boolean autoSize) {
         this.customWriteHandlerList.add(new ColumnWidthStyleStrategy(columnWidthMap, autoSize));
+        return this;
+    }
+
+    /**
+     * 注册超链接样式
+     * 单元格超链接格式：{ name: "", path: "" } name：显示名称，path：跳转地址
+     */
+    public ExcelSheet registerHyperLinkCellStyle() {
+        this.customWriteHandlerList.add(new HyperLinkCellWriteHandler());
         return this;
     }
 
