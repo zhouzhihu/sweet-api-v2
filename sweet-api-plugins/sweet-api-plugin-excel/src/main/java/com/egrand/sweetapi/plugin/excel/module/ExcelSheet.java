@@ -968,8 +968,8 @@ public class ExcelSheet {
             }
         };
         listener.setReadHeadOnly(true);
-        EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
-                .extraRead(CellExtraTypeEnum.MERGE).doReadAll();
+        EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true)
+                .headRowNumber(headRowNumber).extraRead(CellExtraTypeEnum.MERGE).sheet(0).doRead();
         // 获取头信息
         List<ExcelHead> headList = listener.getHeaderList();
         List<ExcelHead> heads = CollUtil.filterNew(headList, head -> head.getRowIndex() == headRowNumber - 1)
