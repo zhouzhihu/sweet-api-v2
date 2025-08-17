@@ -22,6 +22,7 @@ import com.egrand.sweetapi.starter.db.DynamicRoutingDataSource;
 import com.gitee.bluesweeter.plugin.SpringPluginManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -29,11 +30,15 @@ import org.springframework.web.multipart.MultipartResolver;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 模块配置
  */
 public class ModuleConfiguration {
+
+    @Autowired
+    private ApplicationContext applicationContext;
 
     @Autowired(required = false)
     private MultipartResolver multipartResolver;
@@ -98,6 +103,9 @@ public class ModuleConfiguration {
         ColumnMapperAdapter columnMapperAdapter = new ColumnMapperAdapter();
         columnMapperAdapter.setDefault(properties.getSqlColumnCase());
         List<SQLInterceptor> sqlInterceptors = new ArrayList<>();
+        // 获取所有 SQLInterceptor 实现类的 Bean
+        Map<String, SQLInterceptor> sqlInterceptorMap = applicationContext.getBeansOfType(SQLInterceptor.class);
+        sqlInterceptors.addAll(sqlInterceptorMap.values());
         if (properties.isShowSql()) {
             sqlInterceptors.add(new DefaultSqlInterceptor());
         }
