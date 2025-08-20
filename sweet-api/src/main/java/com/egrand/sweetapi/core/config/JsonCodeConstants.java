@@ -9,6 +9,8 @@ import org.apache.commons.lang3.StringUtils;
  */
 public interface JsonCodeConstants {
 
+	JsonCode RESOURCE_LOCKED = new JsonCode(1008, "当前资源已被锁定，请解锁后再操作。");
+
 	JsonCode PARAMETER_INVALID = new JsonCode(1028, "参数验证失败");
 
 	JsonCode HEADER_INVALID = new JsonCode(1029, "header验证失败");

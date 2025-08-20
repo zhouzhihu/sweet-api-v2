@@ -59,6 +59,11 @@ public class ExcelSheet {
     private Integer headRowNumber = 1;
 
     /**
+     * 是否自动去除值的前后空格(默认true)
+     */
+    private boolean autoTrim = true;
+
+    /**
      * excelModule
      */
     private ExcelModule excelModule;
@@ -400,11 +405,11 @@ public class ExcelSheet {
             }
         };
         if (isExists()) {
-            EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+            EasyExcel.read(this.templateFilePath, listener).autoTrim(this.autoTrim).autoCloseStream(true).headRowNumber(headRowNumber)
                     .sheet(name).doRead();
             return;
         }
-        EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+        EasyExcel.read(this.templateFilePath, listener).autoTrim(this.autoTrim).autoCloseStream(true).headRowNumber(headRowNumber)
                 .sheet(0).doRead();
     }
 
@@ -476,11 +481,11 @@ public class ExcelSheet {
             }
         };
         if (isExists()) {
-            EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+            EasyExcel.read(this.templateFilePath, listener).autoTrim(this.autoTrim).autoCloseStream(true).headRowNumber(headRowNumber)
                     .sheet(name).doRead();
             return;
         }
-        EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+        EasyExcel.read(this.templateFilePath, listener).autoTrim(this.autoTrim).autoCloseStream(true).headRowNumber(headRowNumber)
                 .sheet(0).doRead();
     }
 
@@ -553,7 +558,7 @@ public class ExcelSheet {
                 return rowList;
             }
         };
-        EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true).headRowNumber(headRowNumber)
+        EasyExcel.read(this.templateFilePath, listener).autoTrim(this.autoTrim).autoCloseStream(true).headRowNumber(headRowNumber)
                 .sheet(name).doRead();
     }
 
@@ -949,6 +954,15 @@ public class ExcelSheet {
         return this;
     }
 
+    /**
+     * 自动去除空格
+     * @param autoTrim 是否自动去除空格，默认为true
+     */
+    public ExcelSheet autoTrim(boolean autoTrim) {
+        this.autoTrim = autoTrim;
+        return this;
+    }
+
     private void initTplHead() {
         ExcelAnalysisEventListener listener = new ExcelAnalysisEventListener() {
             private int rowIndex = 0;
@@ -968,7 +982,7 @@ public class ExcelSheet {
             }
         };
         listener.setReadHeadOnly(true);
-        EasyExcel.read(this.templateFilePath, listener).autoTrim(true).autoCloseStream(true)
+        EasyExcel.read(this.templateFilePath, listener).autoTrim(this.autoTrim).autoCloseStream(true)
                 .headRowNumber(headRowNumber).extraRead(CellExtraTypeEnum.MERGE).sheet(0).doRead();
         // 获取头信息
         List<ExcelHead> headList = listener.getHeaderList();
@@ -1006,9 +1020,8 @@ public class ExcelSheet {
         }
         StringBuilder value = new StringBuilder(node.getValue());
         for (ExcelHead parent : parentList) {
-            if (parent.getValue() != null &&
-                    parent.getMergeKey() != null && !parent.getMergeKey().equals(node.getMergeKey())) {
-                value.insert(0, parent.getValue() + "_");
+            if (parent.getMergeKey() != null && !parent.getMergeKey().equals(node.getMergeKey())) {
+                value.insert(0, StrUtil.nullToDefault(parent.getValue(), "") + "_");
             }
         }
         node.setValue(value.toString());

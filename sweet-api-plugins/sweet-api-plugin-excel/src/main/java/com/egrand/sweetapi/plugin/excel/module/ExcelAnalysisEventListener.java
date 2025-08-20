@@ -1,6 +1,5 @@
 package com.egrand.sweetapi.plugin.excel.module;
 
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.enums.CellExtraTypeEnum;
 import com.alibaba.excel.metadata.CellExtra;
@@ -151,10 +150,6 @@ public abstract class ExcelAnalysisEventListener extends EgdAnalysisEventListene
             // 处理列
             for (Integer colIndex : headRow.keySet()) {
                 ExcelHead excelHead = headRow.get(colIndex);
-                if (excelHead == null || StrUtil.isAllBlank(excelHead.getField(), excelHead.getValue())) {
-                    // 如果没有字段名，则跳过
-                    continue;
-                }
                 // 检查是否是合并单元格
                 CellExtra mergeInfo = null;
                 for (CellExtra extra : cellExtraList) {
