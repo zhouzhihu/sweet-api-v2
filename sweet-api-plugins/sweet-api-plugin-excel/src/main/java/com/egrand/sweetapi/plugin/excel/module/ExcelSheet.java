@@ -25,6 +25,7 @@ import com.alibaba.excel.write.style.row.SimpleRowHeightStyleStrategy;
 import com.egrand.sweetapi.core.IPageResult;
 import com.egrand.sweetapi.core.LocalFileServiceFactory;
 import com.egrand.sweetapi.plugin.excel.style.ColumnWidthStyleStrategy;
+import com.egrand.sweetapi.plugin.excel.style.DropDownSheetWriteHandler;
 import com.egrand.sweetapi.plugin.excel.style.HyperLinkCellWriteHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.BorderStyle;
@@ -951,6 +952,16 @@ public class ExcelSheet {
      */
     public ExcelSheet registerHyperLinkCellStyle() {
         this.customWriteHandlerList.add(new HyperLinkCellWriteHandler());
+        return this;
+    }
+
+    /**
+     * 注册下拉列表处理器
+     * @param dropDownMap 下拉列表映射，key为列索引，value为下拉选项列表
+     * @return
+     */
+    public ExcelSheet registerDropDownListHandler(Map<String, String> dropDownMap) {
+        this.customWriteHandlerList.add(new DropDownSheetWriteHandler(dropDownMap));
         return this;
     }
 
