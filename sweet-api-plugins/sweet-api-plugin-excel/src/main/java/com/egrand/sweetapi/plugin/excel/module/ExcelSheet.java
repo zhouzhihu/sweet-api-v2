@@ -33,13 +33,25 @@ import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.SheetVisibility;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.ss.util.PaneInformation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -410,8 +422,10 @@ public class ExcelSheet {
                     .sheet(name).doRead();
             return;
         }
+        // 获取第一个非隐藏的sheet索引
+        int firstSheetIndex = getFirstSheetIndex(this.templateFilePath);
         EasyExcel.read(this.templateFilePath, listener).autoTrim(this.autoTrim).autoCloseStream(true).headRowNumber(headRowNumber)
-                .sheet(0).doRead();
+                .sheet(firstSheetIndex).doRead();
     }
 
     /**
@@ -486,8 +500,10 @@ public class ExcelSheet {
                     .sheet(name).doRead();
             return;
         }
+        // 获取第一个非隐藏的sheet索引
+        int firstSheetIndex = getFirstSheetIndex(this.templateFilePath);
         EasyExcel.read(this.templateFilePath, listener).autoTrim(this.autoTrim).autoCloseStream(true).headRowNumber(headRowNumber)
-                .sheet(0).doRead();
+                .sheet(firstSheetIndex).doRead();
     }
 
     private boolean isExists() {
@@ -993,8 +1009,10 @@ public class ExcelSheet {
             }
         };
         listener.setReadHeadOnly(true);
+        // 获取第一个非隐藏的sheet索引
+        int firstSheetIndex = getFirstSheetIndex(this.templateFilePath);
         EasyExcel.read(this.templateFilePath, listener).autoTrim(this.autoTrim).autoCloseStream(true)
-                .headRowNumber(headRowNumber).extraRead(CellExtraTypeEnum.MERGE).sheet(0).doRead();
+                .headRowNumber(headRowNumber).extraRead(CellExtraTypeEnum.MERGE).sheet(firstSheetIndex).doRead();
         // 获取头信息
         List<ExcelHead> headList = listener.getHeaderList();
         List<ExcelHead> heads = CollUtil.filterNew(headList, head -> head.getRowIndex() == headRowNumber - 1)
@@ -1008,6 +1026,45 @@ public class ExcelSheet {
         if (!heads.isEmpty()) {
             this.tplHeadList.addAll(heads);
         }
+    }
+
+    /**
+     * 获取第一个非隐藏的sheet索引
+     * @param filePath 文件路径
+     * @return
+     */
+    private int getFirstSheetIndex(String filePath) {
+        // POI 4.1.2中，对File对象支持readOnly参数，对InputStream不支持
+        int firstSheetIndex = 0;
+        // 因此优先使用File对象处理
+        try (// 使用WorkbookFactory自动识别文件类型并创建合适的Workbook实例
+             Workbook workbook = WorkbookFactory.create(new File(filePath), null, true)) {
+            int sheetCount = workbook.getNumberOfSheets();
+            for (int i = 0; i < sheetCount; i++) {
+                SheetVisibility sheetVisibility = workbook.getSheetVisibility(i);
+                if (sheetVisibility == null || sheetVisibility == SheetVisibility.VISIBLE) {
+                    firstSheetIndex = i;
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            // 如果File方式失败，尝试使用InputStream（不指定readOnly参数）
+            try (FileInputStream fis = new FileInputStream(filePath);
+                 // 使用WorkbookFactory自动识别文件类型并创建合适的Workbook实例
+                 Workbook workbook = WorkbookFactory.create(fis)) {
+                int sheetCount = workbook.getNumberOfSheets();
+                for (int i = 0; i < sheetCount; i++) {
+                    SheetVisibility sheetVisibility = workbook.getSheetVisibility(i);
+                    if (sheetVisibility == null || sheetVisibility == SheetVisibility.VISIBLE) {
+                        firstSheetIndex = i;
+                        break;
+                    }
+                }
+            } catch (IOException ex) {
+                log.error("获取激活的sheet索引失败: {}", ex.getMessage(), ex);
+            }
+        }
+        return firstSheetIndex;
     }
 
     /**
